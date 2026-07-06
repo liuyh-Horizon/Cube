@@ -1,0 +1,2 @@
+Epoch,Batch Size,LR_max,LR_min,Dropout,Accuracy
+20,128,0.0005,0.000001,0.1000,0.9487
