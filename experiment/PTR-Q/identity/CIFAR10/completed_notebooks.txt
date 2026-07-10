@@ -1,0 +1,12 @@
+VGG16_1bit_lr1_EP100.ipynb
+VGG16_1bit_lr1_EP50.ipynb
+VGG16_1bit_lr2_EP100.ipynb
+VGG16_1bit_lr2_EP50.ipynb
+VGG16_1bit_lr4_EP100.ipynb
+VGG16_1bit_lr4_EP50.ipynb
+VGG16_1bit_lr8_EP100.ipynb
+VGG16_1bit_lr8_EP50.ipynb
+VGG16_1bit_hr_EP100.ipynb
+VGG16_1bit_hr_EP500.ipynb
+VGG16_1bit_hr_EP50.ipynb
+VGG16_1bit_lr8_EP500.ipynb
