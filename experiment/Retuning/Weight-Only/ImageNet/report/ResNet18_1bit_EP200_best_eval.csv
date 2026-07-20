@@ -1,2 +1,0 @@
-model,top1,top5,loss
-ResNet18_8bit,0.6715,0.8730,1.3735
