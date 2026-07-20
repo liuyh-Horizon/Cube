@@ -1,2 +1,0 @@
-Epoch,Batch Size,LR_max,LR_min,Dropout,Acc,Loss
-100,256,0.0002,0.000001,0.0000,0.9327,0.4391

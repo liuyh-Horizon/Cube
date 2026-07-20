@@ -1,0 +1,77 @@
+nohup: ignoring input
+2026-07-17 03:32:46 - Skipping (already completed): VGG16_1bit_EP100.ipynb
+2026-07-17 03:32:46 - Starting: VGG16_1bit_EP100_Random.ipynb
+2026-07-17 05:38:30 - Finished: VGG16_1bit_EP100_Random.ipynb ✅
+2026-07-17 05:38:30 - Skipping (already completed): VGG16_1bit_EP500.ipynb
+2026-07-17 05:38:30 - Starting: VGG16_1bit_EP500_Random.ipynb
+2026-07-17 12:56:32 - Finished: VGG16_1bit_EP500_Random.ipynb ✅
+2026-07-17 12:56:32 - Skipping (already completed): VGG16_1bit_EP50.ipynb
+2026-07-17 12:56:32 - Starting: VGG16_1bit_EP50_Random.ipynb
+2026-07-17 13:30:21 - Finished: VGG16_1bit_EP50_Random.ipynb ✅
+2026-07-17 13:30:21 - Skipping (already completed): VGG16_2bit_EP100.ipynb
+2026-07-17 13:30:21 - Starting: VGG16_2bit_EP100_Random.ipynb
+2026-07-17 14:44:46 - Finished: VGG16_2bit_EP100_Random.ipynb ✅
+2026-07-17 14:44:46 - Skipping (already completed): VGG16_2bit_EP500.ipynb
+2026-07-17 14:44:46 - Starting: VGG16_2bit_EP500_Random.ipynb
+2026-07-17 22:12:27 - Finished: VGG16_2bit_EP500_Random.ipynb ✅
+2026-07-17 22:12:27 - Skipping (already completed): VGG16_2bit_EP50.ipynb
+2026-07-17 22:12:27 - Starting: VGG16_2bit_EP50_Random.ipynb
+2026-07-17 22:56:59 - Finished: VGG16_2bit_EP50_Random.ipynb ✅
+2026-07-17 22:56:59 - Skipping (already completed): VGG16_3bit_EP100.ipynb
+2026-07-17 22:56:59 - Starting: VGG16_3bit_EP100_Random.ipynb
+2026-07-18 00:20:33 - Finished: VGG16_3bit_EP100_Random.ipynb ✅
+2026-07-18 00:20:33 - Skipping (already completed): VGG16_3bit_EP500.ipynb
+2026-07-18 00:20:33 - Starting: VGG16_3bit_EP500_Random.ipynb
+2026-07-18 06:33:09 - Finished: VGG16_3bit_EP500_Random.ipynb ✅
+2026-07-18 06:33:09 - Skipping (already completed): VGG16_3bit_EP50.ipynb
+2026-07-18 06:33:09 - Starting: VGG16_3bit_EP50_Random.ipynb
+2026-07-18 07:06:59 - Finished: VGG16_3bit_EP50_Random.ipynb ✅
+2026-07-18 07:06:59 - Starting: VGG16_4bit_EP100.ipynb
+2026-07-18 07:47:35 - Finished: VGG16_4bit_EP100.ipynb ✅
+2026-07-18 07:47:35 - Starting: VGG16_4bit_EP100_Random.ipynb
+2026-07-18 08:55:20 - Finished: VGG16_4bit_EP100_Random.ipynb ✅
+2026-07-18 08:55:21 - Starting: VGG16_4bit_EP500.ipynb
+2026-07-18 14:47:52 - Finished: VGG16_4bit_EP500.ipynb ✅
+2026-07-18 14:47:52 - Starting: VGG16_4bit_EP500_Random.ipynb
+2026-07-18 20:23:59 - Finished: VGG16_4bit_EP500_Random.ipynb ✅
+2026-07-18 20:23:59 - Starting: VGG16_4bit_EP50.ipynb
+2026-07-18 20:57:57 - Finished: VGG16_4bit_EP50.ipynb ✅
+2026-07-18 20:57:57 - Starting: VGG16_4bit_EP50_Random.ipynb
+2026-07-18 21:32:01 - Finished: VGG16_4bit_EP50_Random.ipynb ✅
+2026-07-18 21:32:01 - All notebooks executed successfully.
+500.ipynb
+2026-07-18 00:20:33 - Starting: VGG16_3bit_EP500_Random.ipynb
+[NbConvertApp] Converting notebook .//VGG16_3bit_EP500_Random.ipynb to notebook
+[NbConvertApp] Writing 3261522 bytes to VGG16_3bit_EP500_Random.ipynb
+2026-07-18 06:33:09 - Finished: VGG16_3bit_EP500_Random.ipynb ✅
+2026-07-18 06:33:09 - Skipping (already completed): VGG16_3bit_EP50.ipynb
+2026-07-18 06:33:09 - Starting: VGG16_3bit_EP50_Random.ipynb
+[NbConvertApp] Converting notebook .//VGG16_3bit_EP50_Random.ipynb to notebook
+[NbConvertApp] Writing 715937 bytes to VGG16_3bit_EP50_Random.ipynb
+2026-07-18 07:06:59 - Finished: VGG16_3bit_EP50_Random.ipynb ✅
+2026-07-18 07:06:59 - Starting: VGG16_4bit_EP100.ipynb
+[NbConvertApp] Converting notebook .//VGG16_4bit_EP100.ipynb to notebook
+[NbConvertApp] Writing 927636 bytes to VGG16_4bit_EP100.ipynb
+2026-07-18 07:47:35 - Finished: VGG16_4bit_EP100.ipynb ✅
+2026-07-18 07:47:35 - Starting: VGG16_4bit_EP100_Random.ipynb
+[NbConvertApp] Converting notebook .//VGG16_4bit_EP100_Random.ipynb to notebook
+[NbConvertApp] Writing 1008720 bytes to VGG16_4bit_EP100_Random.ipynb
+2026-07-18 08:55:20 - Finished: VGG16_4bit_EP100_Random.ipynb ✅
+2026-07-18 08:55:21 - Starting: VGG16_4bit_EP500.ipynb
+[NbConvertApp] Converting notebook .//VGG16_4bit_EP500.ipynb to notebook
+[NbConvertApp] Writing 3419527 bytes to VGG16_4bit_EP500.ipynb
+2026-07-18 14:47:52 - Finished: VGG16_4bit_EP500.ipynb ✅
+2026-07-18 14:47:52 - Starting: VGG16_4bit_EP500_Random.ipynb
+[NbConvertApp] Converting notebook .//VGG16_4bit_EP500_Random.ipynb to notebook
+[NbConvertApp] Writing 3253990 bytes to VGG16_4bit_EP500_Random.ipynb
+2026-07-18 20:23:59 - Finished: VGG16_4bit_EP500_Random.ipynb ✅
+2026-07-18 20:23:59 - Starting: VGG16_4bit_EP50.ipynb
+[NbConvertApp] Converting notebook .//VGG16_4bit_EP50.ipynb to notebook
+[NbConvertApp] Writing 804902 bytes to VGG16_4bit_EP50.ipynb
+2026-07-18 20:57:57 - Finished: VGG16_4bit_EP50.ipynb ✅
+2026-07-18 20:57:57 - Starting: VGG16_4bit_EP50_Random.ipynb
+[NbConvertApp] Converting notebook .//VGG16_4bit_EP50_Random.ipynb to notebook
+[NbConvertApp] Writing 707482 bytes to VGG16_4bit_EP50_Random.ipynb
+2026-07-18 21:32:01 - Finished: VGG16_4bit_EP50_Random.ipynb ✅
+2026-07-18 21:32:01 - All notebooks executed successfully.
+2026-07-18 21:32:01 - Script interrupted or crashed.

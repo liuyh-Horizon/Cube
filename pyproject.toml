@@ -3,9 +3,9 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ptrq"
-version = "0.0.2"
-description = "PTR-Q: Post-Training Re-tuning for Weight Quantization"
+name = "cube-quant"
+version = "0.0.1"
+description = "Cube: A Lightweight Library for Hardware-Oriented Quantized Neural Network Training"
 requires-python = ">=3.9"
 license = { file = "LICENSE" }
 authors = [
