@@ -1,4 +1,0 @@
-ResNet18_1bit_EP100.ipynb
-ResNet18_1bit_EP200.ipynb
-ResNet18_1bit_EP50.ipynb
-ResNet18_2bit_EP100.ipynb

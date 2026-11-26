@@ -77,6 +77,10 @@ def _fake_quant_int_ste(
     use_scale=False applies the fixed ternary_threshold without statistics.
     """
     bits = _check_bits(bits, is_signed)
+    if ste_mode not in ("identity", "hardtanh", "tanh"):
+        raise ValueError("ste_mode must be identity, hardtanh, or tanh.")
+    if bits >= 3 and ste_mode != "identity":
+        raise ValueError("3-8 bit quantization supports only ste_mode='identity'.")
 
     if bits == 1:
         # BNN: the zero input maps to +1, as in the original implementation.
@@ -95,6 +99,8 @@ def _fake_quant_int_ste(
             x = x / scale
             delta = delta / scale
             return _ternary_ste(x, threshold=delta, mode=ste_mode, beta=ste_beta)
+        if ternary_threshold <= 0:
+            raise ValueError("ternary_threshold must be positive.")
         return _ternary_ste(x, threshold=ternary_threshold, mode=ste_mode, beta=ste_beta)
 
     qmin = -(2 ** (bits - 1)) if is_signed else 0

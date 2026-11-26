@@ -20,18 +20,8 @@ _ACTIVATIONS = {
     "silu": nn.SiLU,
     "gelu": nn.GELU,
 }
-_INPUT_MIN = -(2 ** 31)
+_INPUT_MIN = -(2 ** 31 - 1)
 _INPUT_MAX = 2 ** 31 - 1
-
-
-def _bn_dim_from_input(x: torch.Tensor) -> int:
-    if x.ndim in (2, 3):
-        return 1
-    if x.ndim == 4:
-        return 2
-    if x.ndim == 5:
-        return 3
-    raise ValueError("Cannot infer BatchNorm dimension from this input shape.")
 
 
 def _bn_dim_from_module(bn: nn.Module) -> int:
@@ -52,11 +42,12 @@ def _output_levels(bits: int, is_signed: bool, device: torch.device) -> torch.Te
 
 
 class MultiThresholds(nn.Module):
-    """Frozen integer comparison layer for 32-bit integer-valued inputs.
+    """Frozen integer comparison layer for a symmetric int32 input domain.
 
     Thresholds are [C, K] for per-channel BN or [K] for a shared value layer.
-    Each output level after the first has one threshold. use_negative is a
-    per-channel mask that replaces x with -x before comparisons.
+    Each output level after the first has one threshold. Always/never flags
+    represent comparisons with no transition in [-2**31+1, 2**31-1],
+    without thresholds outside int32. use_negative negates inputs per channel.
     """
 
     def __init__(
@@ -64,6 +55,8 @@ class MultiThresholds(nn.Module):
         thresholds: torch.Tensor,
         levels: torch.Tensor,
         use_negative: torch.Tensor,
+        always_mask: torch.Tensor,
+        never_mask: torch.Tensor,
     ):
         super().__init__()
         if thresholds.ndim not in (1, 2):
@@ -73,10 +66,20 @@ class MultiThresholds(nn.Module):
         expected_channels = thresholds.shape[0] if thresholds.ndim == 2 else 1
         if use_negative.numel() != expected_channels:
             raise ValueError("use_negative must contain one flag per channel.")
+        if always_mask.shape != thresholds.shape or never_mask.shape != thresholds.shape:
+            raise ValueError("always_mask and never_mask must match thresholds.")
+        if (always_mask & never_mask).any():
+            raise ValueError("A comparison cannot be both always and never true.")
+        if ((thresholds < _INPUT_MIN) | (thresholds > _INPUT_MAX)).any():
+            raise ValueError("All thresholds must fit the symmetric int32 input domain.")
+        if not (thresholds[..., 1:] >= thresholds[..., :-1]).all():
+            raise ValueError("Thresholds must be nondecreasing.")
 
-        self.register_buffer("thresholds", thresholds.detach().to(torch.int64).clone())
+        self.register_buffer("thresholds", thresholds.detach().to(torch.int32).contiguous().clone())
         self.register_buffer("levels", levels.detach().to(torch.int64).clone())
         self.register_buffer("use_negative", use_negative.detach().to(torch.bool).reshape(-1).clone())
+        self.register_buffer("always_mask", always_mask.detach().to(torch.bool).clone())
+        self.register_buffer("never_mask", never_mask.detach().to(torch.bool).clone())
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         if x.is_complex():
@@ -85,10 +88,14 @@ class MultiThresholds(nn.Module):
             # Ordinary Cube layers compute in floating dtype but carry integers.
             if not torch.isfinite(x).all() or not torch.eq(x, torch.round(x)).all():
                 raise ValueError("MultiThresholds requires integer-valued inputs.")
-        if not ((x.to(torch.float64) >= _INPUT_MIN) &
-                (x.to(torch.float64) <= _INPUT_MAX)).all():
-            raise ValueError("Input is outside the supported int32 range.")
-        values = x.to(torch.int64)
+            range_values = x.to(torch.float64)
+        elif x.dtype == torch.uint64:
+            range_values = x.to(torch.float64)
+        else:
+            range_values = x.to(torch.int64)
+        if not ((range_values >= _INPUT_MIN) & (range_values <= _INPUT_MAX)).all():
+            raise ValueError("Input is outside the symmetric int32 range.")
+        values = x.to(torch.int32)
         k = self.thresholds.shape[-1]
         if self.thresholds.ndim == 2:
             if values.ndim < 2 or values.shape[1] != self.thresholds.shape[0]:
@@ -96,12 +103,18 @@ class MultiThresholds(nn.Module):
             trailing = (1,) * (values.ndim - 2)
             negative = self.use_negative.reshape(1, -1, *trailing)
             values = torch.where(negative, -values, values)
-            thresholds = self.thresholds.reshape(1, self.thresholds.shape[0], *trailing, k)
+            channel_first = values.movedim(1, 0)
+            flat = channel_first.reshape(self.thresholds.shape[0], -1).contiguous()
+            counts = torch.searchsorted(self.thresholds, flat, side="right")
+            max_count = k - self.never_mask.sum(dim=-1, keepdim=True)
+            counts = torch.minimum(counts, max_count)
+            counts = counts.reshape(channel_first.shape).movedim(0, 1)
         else:
             values = torch.where(self.use_negative[0], -values, values)
-            thresholds = self.thresholds.reshape(*(1,) * values.ndim, k)
+            counts = torch.searchsorted(self.thresholds, values.reshape(-1).contiguous(), side="right")
+            counts = torch.minimum(counts, k - self.never_mask.sum())
+            counts = counts.reshape(values.shape)
 
-        counts = (values.unsqueeze(-1) >= thresholds).sum(dim=-1)
         output = self.levels[counts]
         return output.to(dtype=x.dtype if torch.is_floating_point(x) else torch.float32)
 
@@ -109,11 +122,9 @@ class MultiThresholds(nn.Module):
 class CubeQuant_INT(nn.Module):
     """Shared integer-valued simulation for activation, value, and input roles.
 
-    With role='activation', a supplied BN uses ReLU by default. Supplying a
-    function without BN creates one using input_channels/input_dim, or infers
-    them from a sample input. When both are omitted, use CubeValueQuant or
-    CubeInputQuant instead. Call materialize(sample) before creating the
-    optimizer when BN dimensions have been left for first-input inference.
+    With role='activation', supply a BN or both input_channels and input_dim.
+    A supplied BN uses ReLU by default. When BN and func are both omitted,
+    use CubeValueQuant or CubeInputQuant instead.
     """
 
     def __init__(
@@ -134,8 +145,12 @@ class CubeQuant_INT(nn.Module):
             raise ValueError("role must be activation, value, or input.")
         if not isinstance(output_bits, int) or not 1 <= output_bits <= 8:
             raise ValueError("output_bits must be an integer from 1 to 8.")
-        if ternary_threshold < 0:
-            raise ValueError("ternary_threshold must be nonnegative.")
+        if ternary_threshold <= 0:
+            raise ValueError("ternary_threshold must be positive.")
+        if ste_mode not in ("identity", "hardtanh", "tanh"):
+            raise ValueError("ste_mode must be identity, hardtanh, or tanh.")
+        if output_bits >= 3 and ste_mode != "identity":
+            raise ValueError("3-8 bit quantization supports only ste_mode='identity'.")
         if role == "activation":
             if bn is None and func is None:
                 raise ValueError("CubeActivQuant requires a BN or a func name.")
@@ -154,6 +169,8 @@ class CubeQuant_INT(nn.Module):
                     raise ValueError("input_dim does not match the supplied BN.")
                 input_channels = bn.num_features
                 input_dim = bn_dim
+            elif input_channels is None or input_dim is None:
+                raise ValueError("Without bn, provide both input_channels and input_dim.")
             if input_dim is not None and input_dim not in (1, 2, 3):
                 raise ValueError("input_dim must be 1, 2, or 3.")
             if input_channels is not None and input_channels <= 0:
@@ -183,23 +200,6 @@ class CubeQuant_INT(nn.Module):
         self.register_buffer("_initialized", torch.tensor(False, dtype=torch.bool))
         initial_signed = output_bits <= 2 or func not in ("relu", "sigmoid")
         self.register_buffer("_signed", torch.tensor(initial_signed, dtype=torch.bool))
-
-    def materialize(self, sample: torch.Tensor) -> None:
-        """Create an inferred BN before the optimizer sees model parameters."""
-        if self.role != "activation" or self.bn is not None:
-            return
-        inferred_dim = _bn_dim_from_input(sample)
-        dim = inferred_dim if self.input_dim is None else self.input_dim
-        if dim != inferred_dim:
-            raise ValueError("input_dim does not match the sample input rank.")
-        channels = sample.shape[1]
-        if self.input_channels is not None and channels != self.input_channels:
-            raise ValueError("input_channels does not match sample.shape[1].")
-        self.bn = _BN_TYPES[dim - 1](channels).to(
-            device=self.scale.device, dtype=self.scale.dtype
-        )
-        self.input_channels = channels
-        self.input_dim = dim
 
     @property
     def is_signed(self) -> bool:
@@ -236,7 +236,6 @@ class CubeQuant_INT(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         if self.role == "activation":
-            self.materialize(x)
             values = self.activ(self.bn(x))
         else:
             values = x
@@ -275,24 +274,27 @@ class CubeQuant_INT(nn.Module):
         levels = _output_levels(self.output_bits, self.is_signed, device)
         k = levels.numel() - 1
 
-        gamma = self.bn.weight.detach() if self.bn is not None and self.bn.affine else torch.ones(channels, device=device)
-        use_negative = (gamma * self.scale.detach() < 0).to(torch.bool)
+        gamma = (self.bn.weight.detach().to(torch.float64)
+                 if self.bn is not None and self.bn.affine
+                 else torch.ones(channels, device=device, dtype=torch.float64))
+        use_negative = gamma * self.scale.detach().to(torch.float64) < 0
 
         def quantized_at(u: torch.Tensor) -> torch.Tensor:
             """u has shape [C, K] in the (possibly negated) input domain."""
             original = torch.where(use_negative[:, None], -u, u).transpose(0, 1)
-            dtype = self.bn.running_mean.dtype if self.bn is not None else self.scale.dtype
-            value = original.to(dtype=dtype)
+            value = original.to(dtype=torch.float64)
             if self.bn is not None:
                 spatial = (1,) * self.input_dim
                 value = F.batch_norm(
                     value.reshape(k, channels, *spatial),
-                    self.bn.running_mean, self.bn.running_var,
-                    self.bn.weight, self.bn.bias,
+                    self.bn.running_mean.to(torch.float64),
+                    self.bn.running_var.to(torch.float64),
+                    self.bn.weight.to(torch.float64) if self.bn.affine else None,
+                    self.bn.bias.to(torch.float64) if self.bn.affine else None,
                     training=False, eps=self.bn.eps,
                 ).reshape(k, channels)
                 value = self.activ(value)
-            value = self.scale * value + self.bias
+            value = self.scale.to(torch.float64) * value + self.bias.to(torch.float64)
             q = _fake_quant_activ_int_ste(
                 value,
                 activ_bits=self.output_bits,
@@ -303,14 +305,8 @@ class CubeQuant_INT(nn.Module):
             )
             return q.to(torch.int64).transpose(0, 1)
 
-        min_u = torch.where(
-            use_negative, torch.full((channels,), -_INPUT_MAX, device=device, dtype=torch.int64),
-            torch.full((channels,), _INPUT_MIN, device=device, dtype=torch.int64),
-        )[:, None].expand(channels, k)
-        max_u = torch.where(
-            use_negative, torch.full((channels,), -_INPUT_MIN, device=device, dtype=torch.int64),
-            torch.full((channels,), _INPUT_MAX, device=device, dtype=torch.int64),
-        )[:, None].expand(channels, k)
+        min_u = torch.full((channels, k), _INPUT_MIN, device=device, dtype=torch.int64)
+        max_u = torch.full((channels, k), _INPUT_MAX, device=device, dtype=torch.int64)
         target = levels[1:][None, :]
         at_min = quantized_at(min_u)
         at_max = quantized_at(max_u)
@@ -318,26 +314,28 @@ class CubeQuant_INT(nn.Module):
             raise RuntimeError("The exported function is not monotone after input negation.")
         always = at_min >= target
         never = at_max < target
-        activ = ~(always | never)
+        searchable = ~(always | never)
         left, right = min_u.clone(), max_u.clone()
 
         # The inclusive int32 search interval contains at most 2**32 values.
         for _ in range(33):
             mid = left + (right - left) // 2
             high_enough = quantized_at(mid) >= target
-            right = torch.where(activ & high_enough, mid, right)
-            left = torch.where(activ & ~high_enough, mid + 1, left)
+            right = torch.where(searchable & high_enough, mid, right)
+            left = torch.where(searchable & ~high_enough, mid + 1, left)
 
-        thresholds = torch.where(always, min_u, torch.where(never, max_u + 1, left))
-        if activ.any():
+        thresholds = torch.where(always, min_u, torch.where(never, max_u, left))
+        if searchable.any():
             high = quantized_at(thresholds.clamp(min=min_u, max=max_u))
             low = quantized_at((thresholds - 1).clamp(min=min_u, max=max_u))
-            if not ((high[activ] >= target.expand_as(high)[activ]) &
-                    (low[activ] < target.expand_as(low)[activ])).all():
+            if not ((high[searchable] >= target.expand_as(high)[searchable]) &
+                    (low[searchable] < target.expand_as(low)[searchable])).all():
                 raise RuntimeError("Could not locate exact integer transition thresholds.")
         if self.bn is None:
             thresholds = thresholds.squeeze(0)
-        return MultiThresholds(thresholds, levels, use_negative).eval()
+            always = always.squeeze(0)
+            never = never.squeeze(0)
+        return MultiThresholds(thresholds, levels, use_negative, always, never).eval()
 
     def extra_repr(self) -> str:
         return (
@@ -359,7 +357,7 @@ def CubeQuant(output_bits: int, *, type: str = "int", role: str = "activation", 
 
 
 def CubeActivQuant(output_bits: int, *, type: str = "int", **kwargs) -> nn.Module:
-    """BN + named activation + quantization; BN or func must be supplied."""
+    """BN + named activation + quantization; supply BN or BN dimensions."""
     return CubeQuant(output_bits, type=type, role="activation", **kwargs)
 
 

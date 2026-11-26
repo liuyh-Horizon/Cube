@@ -45,6 +45,10 @@ class CubeLinear_INT(nn.Module):
             raise ValueError("quant_mode must be PerTensor, PerChannel, or PerWeight.")
         if not 1 <= weight_bits <= 8:
             raise ValueError("weight_bits must be between 1 and 8.")
+        if ste_mode not in ("identity", "hardtanh", "tanh"):
+            raise ValueError("ste_mode must be identity, hardtanh, or tanh.")
+        if weight_bits >= 3 and ste_mode != "identity":
+            raise ValueError("3-8 bit quantization supports only ste_mode='identity'.")
 
         if layer is None:
             if in_features is None or out_features is None:
