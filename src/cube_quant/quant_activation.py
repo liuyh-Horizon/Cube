@@ -357,7 +357,10 @@ def CubeQuant(output_bits: int, *, type: str = "int", role: str = "activation", 
 
 
 def CubeActivQuant(output_bits: int, *, type: str = "int", **kwargs) -> nn.Module:
-    """BN + named activation + quantization; supply BN or BN dimensions."""
+    """BN + named activation + quantization; 1/2-bit requires tanh."""
+    func = kwargs.get("func")
+    if output_bits in (1, 2) and (not isinstance(func, str) or func.lower() != "tanh"):
+        raise ValueError("CubeActivQuant with 1- or 2-bit output requires func='tanh'.")
     return CubeQuant(output_bits, type=type, role="activation", **kwargs)
 
 
