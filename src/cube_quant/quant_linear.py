@@ -4,6 +4,8 @@ CubeLinear selects a concrete weight format at construction time. Only the
 integer format is implemented; other formats can be added as separate classes.
 """
 
+from __future__ import annotations
+
 import math
 
 import torch
@@ -16,11 +18,11 @@ from .int_quant import _export_quant_weight_int, _fake_quant_weight_int_ste
 class CubeLinear_INT(nn.Module):
     """Integer-valued weight simulation with a floating-point Linear kernel.
 
-    With an existing Linear layer, W_o is frozen and W_scale/W_bias are trained:
-        W_new = W_scale * W_o + W_bias
-    Without a layer, W_o is trained directly and W_scale/W_bias are absent.
+    Basic trains W_o directly, initialized randomly or copied from a Linear.
+    PerTensor/PerChannel/PerWeight require an existing Linear and freeze W_o;
+    their trainable W_scale/W_bias produce W_new = W_scale * W_o + W_bias.
 
-    quant_mode controls how the retuning parameters broadcast over W_o;
+    The Per* modes control how the retuning parameters broadcast over W_o;
     use_scale independently controls weight normalization in int_quant.py.
     Original Linear output bias is always discarded.
     """
@@ -32,7 +34,7 @@ class CubeLinear_INT(nn.Module):
         in_features: int | None = None,
         out_features: int | None = None,
         weight_bits: int = 8,
-        quant_mode: str = "PerWeight",
+        quant_mode: str = "Basic",
         ste_mode: str = "identity",
         ste_beta: float = 2.0,
         use_scale: bool = True,
@@ -41,8 +43,10 @@ class CubeLinear_INT(nn.Module):
 
         if layer is not None and not isinstance(layer, nn.Linear):
             raise TypeError(f"CubeLinear_INT expects an nn.Linear or None, got {type(layer)}.")
-        if quant_mode not in ("PerTensor", "PerChannel", "PerWeight"):
-            raise ValueError("quant_mode must be PerTensor, PerChannel, or PerWeight.")
+        if quant_mode not in ("Basic", "PerTensor", "PerChannel", "PerWeight"):
+            raise ValueError("quant_mode must be Basic, PerTensor, PerChannel, or PerWeight.")
+        if layer is None and quant_mode != "Basic":
+            raise ValueError("PerTensor, PerChannel, and PerWeight require a source layer.")
         if not 1 <= weight_bits <= 8:
             raise ValueError("weight_bits must be between 1 and 8.")
         if ste_mode not in ("identity", "hardtanh", "tanh"):
@@ -59,8 +63,6 @@ class CubeLinear_INT(nn.Module):
             self.out_features = out_features
             self.W_o = nn.Parameter(torch.empty(out_features, in_features))
             nn.init.kaiming_uniform_(self.W_o, a=math.sqrt(5))
-            self.W_scale = None
-            self.W_bias = None
         else:
             if in_features is not None and in_features != layer.in_features:
                 raise ValueError("in_features does not match the source layer.")
@@ -68,8 +70,15 @@ class CubeLinear_INT(nn.Module):
                 raise ValueError("out_features does not match the source layer.")
             self.in_features = layer.in_features
             self.out_features = layer.out_features
-            self.register_buffer("W_o", layer.weight.detach().clone())
+            if quant_mode == "Basic":
+                self.W_o = nn.Parameter(layer.weight.detach().clone())
+            else:
+                self.register_buffer("W_o", layer.weight.detach().clone())
 
+        if quant_mode == "Basic":
+            self.W_scale = None
+            self.W_bias = None
+        else:
             if quant_mode == "PerTensor":
                 shape = (1, 1)
             elif quant_mode == "PerChannel":
@@ -127,10 +136,9 @@ class CubeLinear_INT(nn.Module):
         return exported.eval()
 
     def extra_repr(self) -> str:
-        training_mode = "direct" if self.W_scale is None else self.quant_mode
         return (
             f"in_features={self.in_features}, out_features={self.out_features}, "
-            f"weight_bits={self.weight_bits}, quant_mode={training_mode}, "
+            f"weight_bits={self.weight_bits}, quant_mode={self.quant_mode}, "
             f"ste_mode={self.ste_mode}, ste_beta={self.ste_beta}, "
             f"use_scale={self.use_scale}, bias=False"
         )

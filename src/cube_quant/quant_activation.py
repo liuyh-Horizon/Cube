@@ -5,6 +5,8 @@ exported MultiThresholds module compares integer-valued inputs with frozen
 integer thresholds; it does not depend on BatchNorm or floating-point math.
 """
 
+from __future__ import annotations
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -20,8 +22,9 @@ _ACTIVATIONS = {
     "silu": nn.SiLU,
     "gelu": nn.GELU,
 }
-_INPUT_MIN = -(2 ** 31 - 1)
-_INPUT_MAX = 2 ** 31 - 1
+_INPUT_MAX = 2 ** 31 - 2
+_INPUT_MIN = -_INPUT_MAX
+_THRESHOLD_MAX = _INPUT_MAX + 1
 
 
 def _bn_dim_from_module(bn: nn.Module) -> int:
@@ -31,55 +34,44 @@ def _bn_dim_from_module(bn: nn.Module) -> int:
     raise TypeError("bn must be BatchNorm1d, BatchNorm2d, or BatchNorm3d.")
 
 
-def _output_levels(bits: int, is_signed: bool, device: torch.device) -> torch.Tensor:
-    if bits == 1:
-        return torch.tensor([-1, 1], dtype=torch.int64, device=device)
-    if bits == 2:
-        return torch.tensor([-1, 0, 1], dtype=torch.int64, device=device)
-    qmin = -(2 ** (bits - 1)) if is_signed else 0
-    qmax = 2 ** (bits - 1) - 1 if is_signed else 2 ** bits - 1
-    return torch.arange(qmin, qmax + 1, dtype=torch.int64, device=device)
-
-
 class MultiThresholds(nn.Module):
     """Frozen integer comparison layer for a symmetric int32 input domain.
 
     Thresholds are [C, K] for per-channel BN or [K] for a shared value layer.
-    Each output level after the first has one threshold. Always/never flags
-    represent comparisons with no transition in [-2**31+1, 2**31-1],
-    without thresholds outside int32. use_negative negates inputs per channel.
+    Inputs are within [-2**31+2, 2**31-2]. A threshold of 2**31-1
+    never fires; a threshold at the input minimum always fires. All
+    comparisons use >=, and use_negative negates inputs per channel.
     """
 
     def __init__(
         self,
         thresholds: torch.Tensor,
-        levels: torch.Tensor,
+        output_bits: int,
+        is_signed: bool,
         use_negative: torch.Tensor,
-        always_mask: torch.Tensor,
-        never_mask: torch.Tensor,
     ):
         super().__init__()
+        if not isinstance(output_bits, int) or not 1 <= output_bits <= 8:
+            raise ValueError("output_bits must be an integer from 1 to 8.")
+        if output_bits <= 2 and not is_signed:
+            raise ValueError("1-bit and 2-bit output must be signed.")
         if thresholds.ndim not in (1, 2):
             raise ValueError("thresholds must have shape [K] or [C, K].")
-        if levels.ndim != 1 or levels.numel() != thresholds.shape[-1] + 1:
-            raise ValueError("levels must contain exactly one more value than thresholds.")
+        expected_thresholds = output_bits if output_bits <= 2 else 2 ** output_bits - 1
+        if thresholds.shape[-1] != expected_thresholds:
+            raise ValueError("threshold count does not match output_bits.")
         expected_channels = thresholds.shape[0] if thresholds.ndim == 2 else 1
         if use_negative.numel() != expected_channels:
             raise ValueError("use_negative must contain one flag per channel.")
-        if always_mask.shape != thresholds.shape or never_mask.shape != thresholds.shape:
-            raise ValueError("always_mask and never_mask must match thresholds.")
-        if (always_mask & never_mask).any():
-            raise ValueError("A comparison cannot be both always and never true.")
-        if ((thresholds < _INPUT_MIN) | (thresholds > _INPUT_MAX)).any():
-            raise ValueError("All thresholds must fit the symmetric int32 input domain.")
+        if ((thresholds < _INPUT_MIN) | (thresholds > _THRESHOLD_MAX)).any():
+            raise ValueError("All thresholds must fit the int32 threshold domain.")
         if not (thresholds[..., 1:] >= thresholds[..., :-1]).all():
             raise ValueError("Thresholds must be nondecreasing.")
 
+        self.output_bits = output_bits
+        self.is_signed = bool(is_signed)
         self.register_buffer("thresholds", thresholds.detach().to(torch.int32).contiguous().clone())
-        self.register_buffer("levels", levels.detach().to(torch.int64).clone())
         self.register_buffer("use_negative", use_negative.detach().to(torch.bool).reshape(-1).clone())
-        self.register_buffer("always_mask", always_mask.detach().to(torch.bool).clone())
-        self.register_buffer("never_mask", never_mask.detach().to(torch.bool).clone())
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         if x.is_complex():
@@ -96,7 +88,6 @@ class MultiThresholds(nn.Module):
         if not ((range_values >= _INPUT_MIN) & (range_values <= _INPUT_MAX)).all():
             raise ValueError("Input is outside the symmetric int32 range.")
         values = x.to(torch.int32)
-        k = self.thresholds.shape[-1]
         if self.thresholds.ndim == 2:
             if values.ndim < 2 or values.shape[1] != self.thresholds.shape[0]:
                 raise ValueError("Expected an input with matching channels at dimension 1.")
@@ -106,16 +97,19 @@ class MultiThresholds(nn.Module):
             channel_first = values.movedim(1, 0)
             flat = channel_first.reshape(self.thresholds.shape[0], -1).contiguous()
             counts = torch.searchsorted(self.thresholds, flat, side="right")
-            max_count = k - self.never_mask.sum(dim=-1, keepdim=True)
-            counts = torch.minimum(counts, max_count)
             counts = counts.reshape(channel_first.shape).movedim(0, 1)
         else:
             values = torch.where(self.use_negative[0], -values, values)
             counts = torch.searchsorted(self.thresholds, values.reshape(-1).contiguous(), side="right")
-            counts = torch.minimum(counts, k - self.never_mask.sum())
             counts = counts.reshape(values.shape)
 
-        output = self.levels[counts]
+        if self.output_bits == 1:
+            output = 2 * counts - 1
+        elif self.output_bits == 2:
+            output = counts - 1
+        else:
+            qmin = -(2 ** (self.output_bits - 1)) if self.is_signed else 0
+            output = qmin + counts
         return output.to(dtype=x.dtype if torch.is_floating_point(x) else torch.float32)
 
 
@@ -271,8 +265,15 @@ class CubeQuant_INT(nn.Module):
 
         device = self.scale.device
         channels = self.bn.num_features if self.bn is not None else 1
-        levels = _output_levels(self.output_bits, self.is_signed, device)
-        k = levels.numel() - 1
+        if self.output_bits == 1:
+            target = torch.tensor([1], device=device, dtype=torch.int64)
+        elif self.output_bits == 2:
+            target = torch.tensor([0, 1], device=device, dtype=torch.int64)
+        else:
+            qmin = -(2 ** (self.output_bits - 1)) if self.is_signed else 0
+            target = torch.arange(qmin + 1, qmin + 2 ** self.output_bits,
+                                  device=device, dtype=torch.int64)
+        k = target.numel()
 
         gamma = (self.bn.weight.detach().to(torch.float64)
                  if self.bn is not None and self.bn.affine
@@ -307,11 +308,12 @@ class CubeQuant_INT(nn.Module):
 
         min_u = torch.full((channels, k), _INPUT_MIN, device=device, dtype=torch.int64)
         max_u = torch.full((channels, k), _INPUT_MAX, device=device, dtype=torch.int64)
-        target = levels[1:][None, :]
+        target = target[None, :]
         at_min = quantized_at(min_u)
         at_max = quantized_at(max_u)
         if not (at_min <= at_max).all():
             raise RuntimeError("The exported function is not monotone after input negation.")
+        # These endpoint cases are temporary search results, not exported state.
         always = at_min >= target
         never = at_max < target
         searchable = ~(always | never)
@@ -324,7 +326,7 @@ class CubeQuant_INT(nn.Module):
             right = torch.where(searchable & high_enough, mid, right)
             left = torch.where(searchable & ~high_enough, mid + 1, left)
 
-        thresholds = torch.where(always, min_u, torch.where(never, max_u, left))
+        thresholds = torch.where(always, min_u, torch.where(never, max_u + 1, left))
         if searchable.any():
             high = quantized_at(thresholds.clamp(min=min_u, max=max_u))
             low = quantized_at((thresholds - 1).clamp(min=min_u, max=max_u))
@@ -333,9 +335,7 @@ class CubeQuant_INT(nn.Module):
                 raise RuntimeError("Could not locate exact integer transition thresholds.")
         if self.bn is None:
             thresholds = thresholds.squeeze(0)
-            always = always.squeeze(0)
-            never = never.squeeze(0)
-        return MultiThresholds(thresholds, levels, use_negative, always, never).eval()
+        return MultiThresholds(thresholds, self.output_bits, self.is_signed, use_negative).eval()
 
     def extra_repr(self) -> str:
         return (
