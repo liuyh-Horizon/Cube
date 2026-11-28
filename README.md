@@ -18,7 +18,7 @@ Cube is packaged with `pyproject.toml`. From the repository root, activate your 
 
 ```bash
 conda activate your-env
-python -m pip install .
+python -m pip install -e .
 ```
 
 ## Numerical precision
