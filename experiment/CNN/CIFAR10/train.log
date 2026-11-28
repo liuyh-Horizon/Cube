@@ -1,139 +1,17 @@
 nohup: ignoring input
-2026-11-28 02:17:48 - Starting: 0_VGG9_Float_From_Scratch.ipynb
-2026-11-28 02:17:55 - Finished: 0_VGG9_Float_From_Scratch.ipynb ✅
-2026-11-28 02:17:55 - Starting: 1_VGG9_W8A8_From_Scratch.ipynb
-2026-11-28 03:14:36 - Finished: 1_VGG9_W8A8_From_Scratch.ipynb ✅
-2026-11-28 03:14:36 - Starting: 2_VGG9_W4A4_From_Scratch.ipynb
-2026-11-28 04:13:09 - Error during: 2_VGG9_W4A4_From_Scratch.ipynb ❌
-2026-11-28 04:13:09 - Aborting. You can rerun the script to resume from here.
-ipynb to notebook
-[NbConvertApp] Writing 677369 bytes to 1_VGG9_W8A8_From_Scratch.ipynb
-2026-11-28 03:14:36 - Finished: 1_VGG9_W8A8_From_Scratch.ipynb ✅
-2026-11-28 03:14:36 - Starting: 2_VGG9_W4A4_From_Scratch.ipynb
+2026-11-28 04:47:40 - Starting: 0_VGG9_Float_From_Scratch.ipynb
+2026-11-28 04:47:49 - Finished: 0_VGG9_Float_From_Scratch.ipynb ✅
+2026-11-28 04:47:49 - Starting: 1_VGG9_W8A8_From_Scratch.ipynb
+2026-11-28 04:48:02 - Finished: 1_VGG9_W8A8_From_Scratch.ipynb ✅
+2026-11-28 04:48:02 - Starting: 2_VGG9_W4A4_From_Scratch.ipynb
+2026-11-28 04:48:16 - Finished: 2_VGG9_W4A4_From_Scratch.ipynb ✅
+2026-11-28 04:48:16 - Starting: 3_VGG9_W2A2_From_Scratch.ipynb
+_W8A8_From_Scratch.ipynb to notebook
+[NbConvertApp] Writing 50385 bytes to 1_VGG9_W8A8_From_Scratch.ipynb
+2026-11-28 04:48:02 - Finished: 1_VGG9_W8A8_From_Scratch.ipynb ✅
+2026-11-28 04:48:02 - Starting: 2_VGG9_W4A4_From_Scratch.ipynb
 [NbConvertApp] Converting notebook .//2_VGG9_W4A4_From_Scratch.ipynb to notebook
-Traceback (most recent call last):
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/jupyter_core/utils/__init__.py", line 154, in wrapped
-    asyncio.get_running_loop()
-RuntimeError: no running event loop
-
-During handling of the above exception, another exception occurred:
-
-Traceback (most recent call last):
-  File "/home/neuron/miniconda3/envs/brevitas/bin/jupyter-nbconvert", line 10, in <module>
-    sys.exit(main())
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/jupyter_core/application.py", line 284, in launch_instance
-    super().launch_instance(argv=argv, **kwargs)
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/traitlets/config/application.py", line 1075, in launch_instance
-    app.start()
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/nbconvert/nbconvertapp.py", line 420, in start
-    self.convert_notebooks()
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/nbconvert/nbconvertapp.py", line 597, in convert_notebooks
-    self.convert_single_notebook(notebook_filename)
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/nbconvert/nbconvertapp.py", line 563, in convert_single_notebook
-    output, resources = self.export_single_notebook(
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/nbconvert/nbconvertapp.py", line 487, in export_single_notebook
-    output, resources = self.exporter.from_filename(
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/nbconvert/exporters/exporter.py", line 201, in from_filename
-    return self.from_file(f, resources=resources, **kw)
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/nbconvert/exporters/exporter.py", line 220, in from_file
-    return self.from_notebook_node(
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/nbconvert/exporters/notebook.py", line 36, in from_notebook_node
-    nb_copy, resources = super().from_notebook_node(nb, resources, **kw)
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/nbconvert/exporters/exporter.py", line 154, in from_notebook_node
-    nb_copy, resources = self._preprocess(nb_copy, resources)
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/nbconvert/exporters/exporter.py", line 353, in _preprocess
-    nbc, resc = preprocessor(nbc, resc)
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/nbconvert/preprocessors/base.py", line 48, in __call__
-    return self.preprocess(nb, resources)
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/nbconvert/preprocessors/execute.py", line 103, in preprocess
-    self.preprocess_cell(cell, resources, index)
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/nbconvert/preprocessors/execute.py", line 124, in preprocess_cell
-    cell = self.execute_cell(cell, index, store_history=True)
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/jupyter_core/utils/__init__.py", line 158, in wrapped
-    return loop.run_until_complete(inner)
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/asyncio/base_events.py", line 647, in run_until_complete
-    return future.result()
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/nbclient/client.py", line 1062, in async_execute_cell
-    await self._check_raise_for_error(cell, cell_index, exec_reply)
-  File "/home/neuron/miniconda3/envs/brevitas/lib/python3.9/site-packages/nbclient/client.py", line 918, in _check_raise_for_error
-    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)
-nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:
-------------------
-best_evaluation(best_result)
-integer_evaluation(best_result)
-------------------
-
------ stderr -----
-Evaluation:   0%|                                                                                                                                                                 | 0/40 [00:00<?, ?it/s]
------ stderr -----
-Evaluation:   8%|███████████▍                                                                                                                                             | 3/40 [00:00<00:01, 29.00it/s]
------ stderr -----
-Evaluation:  15%|██████████████████████▉                                                                                                                                  | 6/40 [00:00<00:01, 27.94it/s]
------ stderr -----
-Evaluation:  25%|██████████████████████████████████████                                                                                                                  | 10/40 [00:00<00:00, 32.92it/s]
------ stderr -----
-Evaluation:  38%|█████████████████████████████████████████████████████████                                                                                               | 15/40 [00:00<00:00, 36.51it/s]
------ stderr -----
-Evaluation:  50%|████████████████████████████████████████████████████████████████████████████                                                                            | 20/40 [00:00<00:00, 38.43it/s]
------ stderr -----
-Evaluation:  62%|███████████████████████████████████████████████████████████████████████████████████████████████                                                         | 25/40 [00:00<00:00, 39.68it/s]
------ stderr -----
-Evaluation:  75%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████                                      | 30/40 [00:00<00:00, 40.44it/s]
------ stderr -----
-Evaluation:  88%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████                   | 35/40 [00:00<00:00, 41.27it/s]
------ stderr -----
-Evaluation: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 40/40 [00:01<00:00, 41.99it/s]
------ stderr -----
-Evaluation: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 40/40 [00:01<00:00, 38.96it/s]
------ stderr -----
-
------ stdout -----
-Best checkpoint (epoch 93) Test Loss: 0.3485 Accuracy: 0.9090
-------------------
-
-[0;31m---------------------------------------------------------------------------[0m
-[0;31mFileExistsError[0m                           Traceback (most recent call last)
-Cell [0;32mIn[20], line 2[0m
-[1;32m      1[0m best_evaluation(best_result)
-[0;32m----> 2[0m [43minteger_evaluation[49m[43m([49m[43mbest_result[49m[43m)[49m
-
-File [0;32m~/miniconda3/envs/brevitas/lib/python3.9/site-packages/torch/utils/_contextlib.py:116[0m, in [0;36mcontext_decorator.<locals>.decorate_context[0;34m(*args, **kwargs)[0m
-[1;32m    113[0m [38;5;129m@functools[39m[38;5;241m.[39mwraps(func)
-[1;32m    114[0m [38;5;28;01mdef[39;00m[38;5;250m [39m[38;5;21mdecorate_context[39m([38;5;241m*[39margs, [38;5;241m*[39m[38;5;241m*[39mkwargs):
-[1;32m    115[0m     [38;5;28;01mwith[39;00m ctx_factory():
-[0;32m--> 116[0m         [38;5;28;01mreturn[39;00m [43mfunc[49m[43m([49m[38;5;241;43m*[39;49m[43margs[49m[43m,[49m[43m [49m[38;5;241;43m*[39;49m[38;5;241;43m*[39;49m[43mkwargs[49m[43m)[49m
-
-Cell [0;32mIn[19], line 11[0m, in [0;36minteger_evaluation[0;34m(best_result)[0m
-[1;32m      9[0m trained_model[38;5;241m.[39meval()
-[1;32m     10[0m integer_model [38;5;241m=[39m export_quant_model(trained_model)[38;5;241m.[39mto(device)[38;5;241m.[39meval()
-[0;32m---> 11[0m [43mexport_cube_parameters[49m[43m([49m[43mtrained_model[49m[43m,[49m[43m [49m[43mpath[49m[38;5;241;43m=[39;49m[38;5;124;43m"[39;49m[38;5;124;43m./hardware[39;49m[38;5;124;43m"[39;49m[43m,[49m[43m [49m[43mfile_name[49m[38;5;241;43m=[39;49m[38;5;124;43m"[39;49m[38;5;124;43m1_VGG9_W8A8_From_Scratch[39;49m[38;5;124;43m"[39;49m[43m,[49m[43m [49m[43mfile_type[49m[38;5;241;43m=[39;49m[38;5;124;43m"[39;49m[38;5;124;43mtxt[39;49m[38;5;124;43m"[39;49m[43m)[49m
-[1;32m     12[0m export_cube_parameters(trained_model, path[38;5;241m=[39m[38;5;124m"[39m[38;5;124m./hardware[39m[38;5;124m"[39m, file_name[38;5;241m=[39m[38;5;124m"[39m[38;5;124m1_VGG9_W8A8_From_Scratch[39m[38;5;124m"[39m, file_type[38;5;241m=[39m[38;5;124m"[39m[38;5;124mjson[39m[38;5;124m"[39m, indent[38;5;241m=[39m[38;5;241m2[39m)
-[1;32m     13[0m criterion [38;5;241m=[39m nn[38;5;241m.[39mCrossEntropyLoss()
-
-File [0;32m~/miniconda3/envs/brevitas/lib/python3.9/site-packages/torch/utils/_contextlib.py:116[0m, in [0;36mcontext_decorator.<locals>.decorate_context[0;34m(*args, **kwargs)[0m
-[1;32m    113[0m [38;5;129m@functools[39m[38;5;241m.[39mwraps(func)
-[1;32m    114[0m [38;5;28;01mdef[39;00m[38;5;250m [39m[38;5;21mdecorate_context[39m([38;5;241m*[39margs, [38;5;241m*[39m[38;5;241m*[39mkwargs):
-[1;32m    115[0m     [38;5;28;01mwith[39;00m ctx_factory():
-[0;32m--> 116[0m         [38;5;28;01mreturn[39;00m [43mfunc[49m[43m([49m[38;5;241;43m*[39;49m[43margs[49m[43m,[49m[43m [49m[38;5;241;43m*[39;49m[38;5;241;43m*[39;49m[43mkwargs[49m[43m)[49m
-
-File [0;32m~/project/Cube/src/cube_quant/quant_export.py:394[0m, in [0;36mexport_cube_parameters[0;34m(model, path, file_name, file_type, indent, strict, detailed, filename)[0m
-[1;32m    392[0m layers, execution_order [38;5;241m=[39m _graph_parameters(graph, detailed[38;5;241m=[39mdetailed [38;5;129;01mand[39;00m file_type [38;5;241m==[39m [38;5;124m"[39m[38;5;124mjson[39m[38;5;124m"[39m)
-[1;32m    393[0m [38;5;28;01mif[39;00m file_type [38;5;241m==[39m [38;5;124m"[39m[38;5;124mtxt[39m[38;5;124m"[39m:
-[0;32m--> 394[0m     [43m_write_text_parameters[49m[43m([49m[43mdestination[49m[43m,[49m[43m [49m[43mlayers[49m[43m,[49m[43m [49m[43minput_quantizers[49m[43m)[49m
-[1;32m    395[0m     [38;5;28;01mreturn[39;00m destination
-[1;32m    396[0m [38;5;28;01mif[39;00m detailed:
-
-File [0;32m~/project/Cube/src/cube_quant/quant_export.py:268[0m, in [0;36m_write_text_parameters[0;34m(destination, layers, input_quantizers)[0m
-[1;32m    264[0m destination[38;5;241m.[39mparent[38;5;241m.[39mmkdir(parents[38;5;241m=[39m[38;5;28;01mTrue[39;00m, exist_ok[38;5;241m=[39m[38;5;28;01mTrue[39;00m)
-[1;32m    265[0m [38;5;28;01mif[39;00m destination[38;5;241m.[39mis_symlink() [38;5;129;01mor[39;00m (destination[38;5;241m.[39mexists() [38;5;129;01mand[39;00m (
-[1;32m    266[0m     [38;5;129;01mnot[39;00m destination[38;5;241m.[39mis_dir() [38;5;129;01mor[39;00m [38;5;28many[39m(destination[38;5;241m.[39miterdir())
-[1;32m    267[0m )):
-[0;32m--> 268[0m     [38;5;28;01mraise[39;00m [38;5;167;01mFileExistsError[39;00m([38;5;124mf[39m[38;5;124m"[39m[38;5;124mTXT export needs a new or empty directory: [39m[38;5;132;01m{[39;00mdestination[38;5;132;01m}[39;00m[38;5;124m"[39m)
-[1;32m    270[0m [38;5;28;01mwith[39;00m tempfile[38;5;241m.[39mTemporaryDirectory([38;5;28mdir[39m[38;5;241m=[39mdestination[38;5;241m.[39mparent, prefix[38;5;241m=[39m[38;5;124m"[39m[38;5;124m.cube-export-[39m[38;5;124m"[39m) [38;5;28;01mas[39;00m staging:
-[1;32m    271[0m     root [38;5;241m=[39m Path(staging) [38;5;241m/[39m [38;5;124m"[39m[38;5;124mparameters[39m[38;5;124m"[39m
-
-[0;31mFileExistsError[0m: TXT export needs a new or empty directory: hardware/1_VGG9_W8A8_From_Scratch
-
-2026-11-28 04:13:09 - Error during: 2_VGG9_W4A4_From_Scratch.ipynb ❌
-2026-11-28 04:13:09 - Aborting. You can rerun the script to resume from here.
-2026-11-28 04:13:09 - Script interrupted or crashed.
+[NbConvertApp] Writing 50954 bytes to 2_VGG9_W4A4_From_Scratch.ipynb
+2026-11-28 04:48:16 - Finished: 2_VGG9_W4A4_From_Scratch.ipynb ✅
+2026-11-28 04:48:16 - Starting: 3_VGG9_W2A2_From_Scratch.ipynb
+[NbConvertApp] Converting notebook .//3_VGG9_W2A2_From_Scratch.ipynb to notebook
