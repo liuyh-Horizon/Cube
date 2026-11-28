@@ -21,6 +21,19 @@ conda activate your-env
 python -m pip install .
 ```
 
+## Numerical precision
+
+> **Use FP32 for training and inference comparisons.** Keep mixed-precision autocast disabled and avoid converting the model or its inputs to FP16. Reduced precision can round or overflow integer-valued accumulations, changing which activation thresholds they cross.
+
+Disable TF32 for both matrix multiplications and convolutions before CUDA training or inference comparisons:
+
+```python
+import torch
+
+torch.backends.cuda.matmul.allow_tf32 = False
+torch.backends.cudnn.allow_tf32 = False
+```
+
 ## Quick usage
 
 ```python
