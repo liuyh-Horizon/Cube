@@ -82,4 +82,4 @@ Use `file_type="json"` for a single JSON file. Add `indent=2` for readable JSON 
 
 ## Experiments
 
-See experiments/ for the complete **MLP on MNIST** and **VGG9 on CIFAR-10** examples, including training, evaluation, and export.
+See [`experiment/`](experiment/) for the complete **MLP on MNIST** and **VGG9 on CIFAR-10** examples, including training, evaluation, and export.
