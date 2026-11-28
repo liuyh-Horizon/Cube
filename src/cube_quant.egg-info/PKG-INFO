@@ -1,6 +1,6 @@
 Metadata-Version: 2.4
 Name: cube-quant
-Version: 0.0.1
+Version: 0.0.4
 Summary: Cube: A Lightweight Library for Hardware-Oriented Quantized Neural Network Training
 Author-email: Yuhao Liu <ieyuhaoliu@gmail.com>
 License: MIT License

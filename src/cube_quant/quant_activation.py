@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
 from .int_quant import _fake_quant_activ_int_ste
 
@@ -153,6 +152,8 @@ class CubeQuant_INT(nn.Module):
             func = "relu" if func is None else func.lower()
             if func not in _ACTIVATIONS:
                 raise ValueError(f"Unsupported activation function: {func!r}.")
+            if output_bits in (1, 2) and func != "tanh":
+                raise ValueError("Activation quantization with 1- or 2-bit output requires func='tanh'.")
             if bn is not None and not isinstance(bn, _BN_TYPES):
                 raise TypeError("bn must be BatchNorm1d, BatchNorm2d, or BatchNorm3d.")
             if bn is not None:
@@ -283,28 +284,13 @@ class CubeQuant_INT(nn.Module):
         def quantized_at(u: torch.Tensor) -> torch.Tensor:
             """u has shape [C, K] in the (possibly negated) input domain."""
             original = torch.where(use_negative[:, None], -u, u).transpose(0, 1)
-            value = original.to(dtype=torch.float64)
+            value = original.to(dtype=self.scale.dtype)
             if self.bn is not None:
-                spatial = (1,) * self.input_dim
-                value = F.batch_norm(
-                    value.reshape(k, channels, *spatial),
-                    self.bn.running_mean.to(torch.float64),
-                    self.bn.running_var.to(torch.float64),
-                    self.bn.weight.to(torch.float64) if self.bn.affine else None,
-                    self.bn.bias.to(torch.float64) if self.bn.affine else None,
-                    training=False, eps=self.bn.eps,
-                ).reshape(k, channels)
-                value = self.activ(value)
-            value = self.scale.to(torch.float64) * value + self.bias.to(torch.float64)
-            q = _fake_quant_activ_int_ste(
-                value,
-                activ_bits=self.output_bits,
-                is_signed=self.is_signed,
-                ste_mode=self.ste_mode,
-                ste_beta=self.ste_beta,
-                ternary_threshold=self.ternary_threshold,
-            )
-            return q.to(torch.int64).transpose(0, 1)
+                value = value.reshape(k, channels, *((1,) * self.input_dim))
+            # Match the trained forward path, including BN and affine rounding
+            # at its original dtype, rather than recomputing an idealized FP64
+            # function that can move transitions by one integer code.
+            return self(value).reshape(k, channels).to(torch.int64).transpose(0, 1)
 
         min_u = torch.full((channels, k), _INPUT_MIN, device=device, dtype=torch.int64)
         max_u = torch.full((channels, k), _INPUT_MAX, device=device, dtype=torch.int64)
@@ -358,9 +344,6 @@ def CubeQuant(output_bits: int, *, type: str = "int", role: str = "activation", 
 
 def CubeActivQuant(output_bits: int, *, type: str = "int", **kwargs) -> nn.Module:
     """BN + named activation + quantization; 1/2-bit requires tanh."""
-    func = kwargs.get("func")
-    if output_bits in (1, 2) and (not isinstance(func, str) or func.lower() != "tanh"):
-        raise ValueError("CubeActivQuant with 1- or 2-bit output requires func='tanh'.")
     return CubeQuant(output_bits, type=type, role="activation", **kwargs)
 
 

@@ -12,7 +12,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .int_quant import _export_quant_weight_int, _fake_quant_weight_int_ste
+from .int_quant import _export_quant_weight_int, _fake_quant_weight_int_ste, _round_ste
 
 
 class CubeLinear_INT(nn.Module):
@@ -113,7 +113,10 @@ class CubeLinear_INT(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return F.linear(x, self.get_quant_weight(), bias=None)
+        # Floating-point matrix multiplication is not guaranteed to preserve
+        # integer-valued accumulations. Keep the forward output integral while
+        # using an identity STE for its gradient.
+        return _round_ste(F.linear(x, self.get_quant_weight(), bias=None))
 
     @torch.no_grad()
     def export_quant_layer(self) -> nn.Linear:

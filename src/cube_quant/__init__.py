@@ -4,8 +4,12 @@
 # __all__ = ["PTRQuantLinear", "PTRQuantConv2d", "PTRQuantWrapper", "print_ptrq_modules", "check_ptrq_init"]
 
 from .quant_linear import CubeLinear
+from .quant_conv2d import CubeConv2d
+from .quant_skip_connect import SkipConnect
 from .quant_activation import CubeActivQuant, CubeValueQuant, CubeInputQuant, MultiThresholds
+from .quant_wrapper import import_pretrained_model, export_quant_model
+from .quant_export import export_cube_parameters
 
-__all__ = ["CubeLinear", "CubeActivQuant", "CubeValueQuant", "CubeInputQuant", "MultiThresholds"]
+__all__ = ["CubeLinear", "CubeConv2d", "SkipConnect", "CubeActivQuant", "CubeValueQuant", "CubeInputQuant", "MultiThresholds", "import_pretrained_model", "export_quant_model", "export_cube_parameters"]
 
-__version__ = "0.0.1"
+__version__ = "0.0.4"

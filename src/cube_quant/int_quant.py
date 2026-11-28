@@ -28,13 +28,14 @@ def _surrogate(x: torch.Tensor, mode: str = "identity", beta: float = 2.0) -> to
 def _round_ste(x: torch.Tensor, mode: str = "identity", beta: float = 2.0) -> torch.Tensor:
     q = torch.round(x)
     s = _surrogate(x, mode=mode, beta=beta)
-    return (q - s).detach() + s
+    return q.detach() + (s - s.detach())
 
 
 def _sign_ste(x: torch.Tensor, mode: str = "identity", beta: float = 2.0) -> torch.Tensor:
     q = torch.where(x >= 0, torch.ones_like(x), -torch.ones_like(x))
     s = _surrogate(x, mode=mode, beta=beta)
-    return (q - s).detach() + s
+    # Form the zero-valued surrogate first to preserve small codes at large x.
+    return q + (s - s.detach())
 
 
 def _ternary_ste(
@@ -49,7 +50,7 @@ def _ternary_ste(
         torch.where(x < -threshold, -torch.ones_like(x), torch.zeros_like(x)),
     )
     s = _surrogate(x, mode=mode, beta=beta)
-    return (q - s).detach() + s
+    return q + (s - s.detach())
 
 
 def _check_bits(bits: int, is_signed: bool) -> int:
