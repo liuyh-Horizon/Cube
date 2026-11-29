@@ -1,17 +1,20 @@
 nohup: ignoring input
-2026-11-28 04:47:40 - Starting: 0_VGG9_Float_From_Scratch.ipynb
-2026-11-28 04:47:49 - Finished: 0_VGG9_Float_From_Scratch.ipynb ✅
-2026-11-28 04:47:49 - Starting: 1_VGG9_W8A8_From_Scratch.ipynb
-2026-11-28 04:48:02 - Finished: 1_VGG9_W8A8_From_Scratch.ipynb ✅
-2026-11-28 04:48:02 - Starting: 2_VGG9_W4A4_From_Scratch.ipynb
-2026-11-28 04:48:16 - Finished: 2_VGG9_W4A4_From_Scratch.ipynb ✅
-2026-11-28 04:48:16 - Starting: 3_VGG9_W2A2_From_Scratch.ipynb
-_W8A8_From_Scratch.ipynb to notebook
-[NbConvertApp] Writing 50385 bytes to 1_VGG9_W8A8_From_Scratch.ipynb
-2026-11-28 04:48:02 - Finished: 1_VGG9_W8A8_From_Scratch.ipynb ✅
-2026-11-28 04:48:02 - Starting: 2_VGG9_W4A4_From_Scratch.ipynb
-[NbConvertApp] Converting notebook .//2_VGG9_W4A4_From_Scratch.ipynb to notebook
-[NbConvertApp] Writing 50954 bytes to 2_VGG9_W4A4_From_Scratch.ipynb
-2026-11-28 04:48:16 - Finished: 2_VGG9_W4A4_From_Scratch.ipynb ✅
-2026-11-28 04:48:16 - Starting: 3_VGG9_W2A2_From_Scratch.ipynb
-[NbConvertApp] Converting notebook .//3_VGG9_W2A2_From_Scratch.ipynb to notebook
+2026-11-28 04:59:19 - Skipping (already completed): 0_VGG9_Float_From_Scratch.ipynb
+2026-11-28 04:59:19 - Skipping (already completed): 1_VGG9_W8A8_From_Scratch.ipynb
+2026-11-28 04:59:19 - Skipping (already completed): 2_VGG9_W4A4_From_Scratch.ipynb
+2026-11-28 04:59:19 - Starting: 3_VGG9_W2A2_From_Scratch.ipynb
+2026-11-28 06:25:30 - Finished: 3_VGG9_W2A2_From_Scratch.ipynb ✅
+2026-11-28 06:25:30 - Starting: 4_VGG9_W1A1_From_Scratch.ipynb
+2026-11-28 07:24:44 - Finished: 4_VGG9_W1A1_From_Scratch.ipynb ✅
+2026-11-28 07:24:44 - Starting: 5_VGG9_W1A8_From_Scratch.ipynb
+2026-11-28 08:28:32 - Finished: 5_VGG9_W1A8_From_Scratch.ipynb ✅
+2026-11-28 08:28:32 - All notebooks executed successfully.
+ting notebook .//4_VGG9_W1A1_From_Scratch.ipynb to notebook
+[NbConvertApp] Writing 784935 bytes to 4_VGG9_W1A1_From_Scratch.ipynb
+2026-11-28 07:24:44 - Finished: 4_VGG9_W1A1_From_Scratch.ipynb ✅
+2026-11-28 07:24:44 - Starting: 5_VGG9_W1A8_From_Scratch.ipynb
+[NbConvertApp] Converting notebook .//5_VGG9_W1A8_From_Scratch.ipynb to notebook
+[NbConvertApp] Writing 629817 bytes to 5_VGG9_W1A8_From_Scratch.ipynb
+2026-11-28 08:28:32 - Finished: 5_VGG9_W1A8_From_Scratch.ipynb ✅
+2026-11-28 08:28:32 - All notebooks executed successfully.
+2026-11-28 08:28:32 - Script interrupted or crashed.
