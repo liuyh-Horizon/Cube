@@ -1,0 +1,5 @@
+Run,Best Epoch,Batch Size,LR_max,LR_min,Best Val Acc,Best Val Loss,Test Acc,Test Loss
+batch64_lr_max_0.0005_min_1e-06_bestval,99,64,0.000500,0.000001,0.9792,0.0933,0.9786,0.0938
+batch64_lr_max_0.001_min_1e-05_bestval,93,64,0.001000,0.000010,0.9792,0.0957,0.9792,0.0905
+batch64_lr_max_0.001_min_1e-06_bestval,96,64,0.001000,0.000001,0.9787,0.0931,0.9799,0.0929
+batch64_lr_max_0.0005_min_1e-05_bestval,88,64,0.000500,0.000010,0.9783,0.0970,0.9787,0.0961

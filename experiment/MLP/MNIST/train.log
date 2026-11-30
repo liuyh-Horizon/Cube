@@ -1,0 +1,64 @@
+nohup: ignoring input
+2026-11-30 14:26:50 - Skipping (already completed): 0_SFC_Float_From_Scratch.ipynb
+2026-11-30 14:26:50 - Starting: 10_SFC_W2A2_From_Pretrained.ipynb
+2026-11-30 14:40:40 - Finished: 10_SFC_W2A2_From_Pretrained.ipynb ✅
+2026-11-30 14:40:40 - Starting: 11_SFC_W1A1_From_Pretrained.ipynb
+2026-11-30 14:54:07 - Finished: 11_SFC_W1A1_From_Pretrained.ipynb ✅
+2026-11-30 14:54:07 - Starting: 12_SFC_W1A8_From_Pretrained.ipynb
+2026-11-30 15:07:45 - Finished: 12_SFC_W1A8_From_Pretrained.ipynb ✅
+2026-11-30 15:07:45 - Starting: 13_SFC_MIX8421_From_Pretrained.ipynb
+2026-11-30 15:22:02 - Finished: 13_SFC_MIX8421_From_Pretrained.ipynb ✅
+2026-11-30 15:22:02 - Starting: 14_SFC_MIX1248_From_Pretrained.ipynb
+2026-11-30 15:36:14 - Finished: 14_SFC_MIX1248_From_Pretrained.ipynb ✅
+2026-11-30 15:36:14 - Starting: 1_SFC_W8A8_From_Scratch.ipynb
+2026-11-30 15:36:26 - Finished: 1_SFC_W8A8_From_Scratch.ipynb ✅
+2026-11-30 15:36:26 - Starting: 2_SFC_W4A4_From_Scratch.ipynb
+2026-11-30 15:36:37 - Finished: 2_SFC_W4A4_From_Scratch.ipynb ✅
+2026-11-30 15:36:37 - Starting: 3_SFC_W2A2_From_Scratch.ipynb
+2026-11-30 15:52:52 - Finished: 3_SFC_W2A2_From_Scratch.ipynb ✅
+2026-11-30 15:52:52 - Starting: 4_SFC_W1A1_From_Scratch.ipynb
+2026-11-30 16:06:23 - Finished: 4_SFC_W1A1_From_Scratch.ipynb ✅
+2026-11-30 16:06:23 - Starting: 5_SFC_W1A8_From_Scratch.ipynb
+2026-11-30 16:19:57 - Finished: 5_SFC_W1A8_From_Scratch.ipynb ✅
+2026-11-30 16:19:57 - Starting: 6_SFC_MIX8421_From_Scratch.ipynb
+2026-11-30 16:34:13 - Finished: 6_SFC_MIX8421_From_Scratch.ipynb ✅
+2026-11-30 16:34:13 - Starting: 7_SFC_MIX1248_From_Scratch.ipynb
+2026-11-30 16:48:28 - Finished: 7_SFC_MIX1248_From_Scratch.ipynb ✅
+2026-11-30 16:48:28 - Starting: 8_SFC_W8A8_From_Pretrained.ipynb
+2026-11-30 17:02:05 - Finished: 8_SFC_W8A8_From_Pretrained.ipynb ✅
+2026-11-30 17:02:05 - Starting: 9_SFC_W4A4_From_Pretrained.ipynb
+2026-11-30 17:15:41 - Finished: 9_SFC_W4A4_From_Pretrained.ipynb ✅
+2026-11-30 17:15:41 - All notebooks executed successfully.
+nverting notebook .//2_SFC_W4A4_From_Scratch.ipynb to notebook
+[NbConvertApp] Writing 46541 bytes to 2_SFC_W4A4_From_Scratch.ipynb
+2026-11-30 15:36:37 - Finished: 2_SFC_W4A4_From_Scratch.ipynb ✅
+2026-11-30 15:36:37 - Starting: 3_SFC_W2A2_From_Scratch.ipynb
+[NbConvertApp] Converting notebook .//3_SFC_W2A2_From_Scratch.ipynb to notebook
+[NbConvertApp] Writing 584920 bytes to 3_SFC_W2A2_From_Scratch.ipynb
+2026-11-30 15:52:52 - Finished: 3_SFC_W2A2_From_Scratch.ipynb ✅
+2026-11-30 15:52:52 - Starting: 4_SFC_W1A1_From_Scratch.ipynb
+[NbConvertApp] Converting notebook .//4_SFC_W1A1_From_Scratch.ipynb to notebook
+[NbConvertApp] Writing 587495 bytes to 4_SFC_W1A1_From_Scratch.ipynb
+2026-11-30 16:06:23 - Finished: 4_SFC_W1A1_From_Scratch.ipynb ✅
+2026-11-30 16:06:23 - Starting: 5_SFC_W1A8_From_Scratch.ipynb
+[NbConvertApp] Converting notebook .//5_SFC_W1A8_From_Scratch.ipynb to notebook
+[NbConvertApp] Writing 586548 bytes to 5_SFC_W1A8_From_Scratch.ipynb
+2026-11-30 16:19:57 - Finished: 5_SFC_W1A8_From_Scratch.ipynb ✅
+2026-11-30 16:19:57 - Starting: 6_SFC_MIX8421_From_Scratch.ipynb
+[NbConvertApp] Converting notebook .//6_SFC_MIX8421_From_Scratch.ipynb to notebook
+[NbConvertApp] Writing 583904 bytes to 6_SFC_MIX8421_From_Scratch.ipynb
+2026-11-30 16:34:13 - Finished: 6_SFC_MIX8421_From_Scratch.ipynb ✅
+2026-11-30 16:34:13 - Starting: 7_SFC_MIX1248_From_Scratch.ipynb
+[NbConvertApp] Converting notebook .//7_SFC_MIX1248_From_Scratch.ipynb to notebook
+[NbConvertApp] Writing 560558 bytes to 7_SFC_MIX1248_From_Scratch.ipynb
+2026-11-30 16:48:28 - Finished: 7_SFC_MIX1248_From_Scratch.ipynb ✅
+2026-11-30 16:48:28 - Starting: 8_SFC_W8A8_From_Pretrained.ipynb
+[NbConvertApp] Converting notebook .//8_SFC_W8A8_From_Pretrained.ipynb to notebook
+[NbConvertApp] Writing 587954 bytes to 8_SFC_W8A8_From_Pretrained.ipynb
+2026-11-30 17:02:05 - Finished: 8_SFC_W8A8_From_Pretrained.ipynb ✅
+2026-11-30 17:02:05 - Starting: 9_SFC_W4A4_From_Pretrained.ipynb
+[NbConvertApp] Converting notebook .//9_SFC_W4A4_From_Pretrained.ipynb to notebook
+[NbConvertApp] Writing 617002 bytes to 9_SFC_W4A4_From_Pretrained.ipynb
+2026-11-30 17:15:41 - Finished: 9_SFC_W4A4_From_Pretrained.ipynb ✅
+2026-11-30 17:15:41 - All notebooks executed successfully.
+2026-11-30 17:15:41 - Script interrupted or crashed.
