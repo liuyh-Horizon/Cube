@@ -1,20 +1,50 @@
 nohup: ignoring input
-2026-11-28 04:59:19 - Skipping (already completed): 0_VGG9_Float_From_Scratch.ipynb
-2026-11-28 04:59:19 - Skipping (already completed): 1_VGG9_W8A8_From_Scratch.ipynb
-2026-11-28 04:59:19 - Skipping (already completed): 2_VGG9_W4A4_From_Scratch.ipynb
-2026-11-28 04:59:19 - Starting: 3_VGG9_W2A2_From_Scratch.ipynb
-2026-11-28 06:25:30 - Finished: 3_VGG9_W2A2_From_Scratch.ipynb ✅
-2026-11-28 06:25:30 - Starting: 4_VGG9_W1A1_From_Scratch.ipynb
-2026-11-28 07:24:44 - Finished: 4_VGG9_W1A1_From_Scratch.ipynb ✅
-2026-11-28 07:24:44 - Starting: 5_VGG9_W1A8_From_Scratch.ipynb
-2026-11-28 08:28:32 - Finished: 5_VGG9_W1A8_From_Scratch.ipynb ✅
-2026-11-28 08:28:32 - All notebooks executed successfully.
-ting notebook .//4_VGG9_W1A1_From_Scratch.ipynb to notebook
-[NbConvertApp] Writing 784935 bytes to 4_VGG9_W1A1_From_Scratch.ipynb
-2026-11-28 07:24:44 - Finished: 4_VGG9_W1A1_From_Scratch.ipynb ✅
-2026-11-28 07:24:44 - Starting: 5_VGG9_W1A8_From_Scratch.ipynb
+2026-11-30 02:40:11 - Starting: 0_VGG9_Float_From_Scratch.ipynb
+2026-11-30 02:40:18 - Finished: 0_VGG9_Float_From_Scratch.ipynb ✅
+2026-11-30 02:40:18 - Starting: 10_VGG9_W1A8_From_Pretrained.ipynb
+2026-11-30 02:40:31 - Finished: 10_VGG9_W1A8_From_Pretrained.ipynb ✅
+2026-11-30 02:40:31 - Starting: 1_VGG9_W8A8_From_Scratch.ipynb
+2026-11-30 02:40:45 - Finished: 1_VGG9_W8A8_From_Scratch.ipynb ✅
+2026-11-30 02:40:45 - Starting: 2_VGG9_W4A4_From_Scratch.ipynb
+2026-11-30 02:40:58 - Finished: 2_VGG9_W4A4_From_Scratch.ipynb ✅
+2026-11-30 02:40:58 - Starting: 3_VGG9_W2A2_From_Scratch.ipynb
+2026-11-30 04:04:41 - Finished: 3_VGG9_W2A2_From_Scratch.ipynb ✅
+2026-11-30 04:04:41 - Starting: 4_VGG9_W1A1_From_Scratch.ipynb
+2026-11-30 05:05:18 - Finished: 4_VGG9_W1A1_From_Scratch.ipynb ✅
+2026-11-30 05:05:18 - Starting: 5_VGG9_W1A8_From_Scratch.ipynb
+2026-11-30 05:05:31 - Finished: 5_VGG9_W1A8_From_Scratch.ipynb ✅
+2026-11-30 05:05:31 - Starting: 6_VGG9_W8A8_From_Pretrained.ipynb
+2026-11-30 05:05:44 - Finished: 6_VGG9_W8A8_From_Pretrained.ipynb ✅
+2026-11-30 05:05:44 - Starting: 7_VGG9_W4A4_From_Pretrained.ipynb
+2026-11-30 05:05:56 - Finished: 7_VGG9_W4A4_From_Pretrained.ipynb ✅
+2026-11-30 05:05:56 - Starting: 8_VGG9_W2A2_From_Pretrained.ipynb
+2026-11-30 06:12:37 - Finished: 8_VGG9_W2A2_From_Pretrained.ipynb ✅
+2026-11-30 06:12:37 - Starting: 9_VGG9_W1A1_From_Pretrained.ipynb
+2026-11-30 06:56:33 - Finished: 9_VGG9_W1A1_From_Pretrained.ipynb ✅
+2026-11-30 06:56:33 - All notebooks executed successfully.
+_W1A1_From_Scratch.ipynb
+[NbConvertApp] Converting notebook .//4_VGG9_W1A1_From_Scratch.ipynb to notebook
+[NbConvertApp] Writing 750674 bytes to 4_VGG9_W1A1_From_Scratch.ipynb
+2026-11-30 05:05:18 - Finished: 4_VGG9_W1A1_From_Scratch.ipynb ✅
+2026-11-30 05:05:18 - Starting: 5_VGG9_W1A8_From_Scratch.ipynb
 [NbConvertApp] Converting notebook .//5_VGG9_W1A8_From_Scratch.ipynb to notebook
-[NbConvertApp] Writing 629817 bytes to 5_VGG9_W1A8_From_Scratch.ipynb
-2026-11-28 08:28:32 - Finished: 5_VGG9_W1A8_From_Scratch.ipynb ✅
-2026-11-28 08:28:32 - All notebooks executed successfully.
-2026-11-28 08:28:32 - Script interrupted or crashed.
+[NbConvertApp] Writing 51015 bytes to 5_VGG9_W1A8_From_Scratch.ipynb
+2026-11-30 05:05:31 - Finished: 5_VGG9_W1A8_From_Scratch.ipynb ✅
+2026-11-30 05:05:31 - Starting: 6_VGG9_W8A8_From_Pretrained.ipynb
+[NbConvertApp] Converting notebook .//6_VGG9_W8A8_From_Pretrained.ipynb to notebook
+[NbConvertApp] Writing 52212 bytes to 6_VGG9_W8A8_From_Pretrained.ipynb
+2026-11-30 05:05:44 - Finished: 6_VGG9_W8A8_From_Pretrained.ipynb ✅
+2026-11-30 05:05:44 - Starting: 7_VGG9_W4A4_From_Pretrained.ipynb
+[NbConvertApp] Converting notebook .//7_VGG9_W4A4_From_Pretrained.ipynb to notebook
+[NbConvertApp] Writing 52212 bytes to 7_VGG9_W4A4_From_Pretrained.ipynb
+2026-11-30 05:05:56 - Finished: 7_VGG9_W4A4_From_Pretrained.ipynb ✅
+2026-11-30 05:05:56 - Starting: 8_VGG9_W2A2_From_Pretrained.ipynb
+[NbConvertApp] Converting notebook .//8_VGG9_W2A2_From_Pretrained.ipynb to notebook
+[NbConvertApp] Writing 524192 bytes to 8_VGG9_W2A2_From_Pretrained.ipynb
+2026-11-30 06:12:37 - Finished: 8_VGG9_W2A2_From_Pretrained.ipynb ✅
+2026-11-30 06:12:37 - Starting: 9_VGG9_W1A1_From_Pretrained.ipynb
+[NbConvertApp] Converting notebook .//9_VGG9_W1A1_From_Pretrained.ipynb to notebook
+[NbConvertApp] Writing 535403 bytes to 9_VGG9_W1A1_From_Pretrained.ipynb
+2026-11-30 06:56:33 - Finished: 9_VGG9_W1A1_From_Pretrained.ipynb ✅
+2026-11-30 06:56:33 - All notebooks executed successfully.
+2026-11-30 06:56:33 - Script interrupted or crashed.

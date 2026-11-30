@@ -1,6 +1,11 @@
 0_VGG9_Float_From_Scratch.ipynb
+10_VGG9_W1A8_From_Pretrained.ipynb
 1_VGG9_W8A8_From_Scratch.ipynb
 2_VGG9_W4A4_From_Scratch.ipynb
 3_VGG9_W2A2_From_Scratch.ipynb
 4_VGG9_W1A1_From_Scratch.ipynb
 5_VGG9_W1A8_From_Scratch.ipynb
+6_VGG9_W8A8_From_Pretrained.ipynb
+7_VGG9_W4A4_From_Pretrained.ipynb
+8_VGG9_W2A2_From_Pretrained.ipynb
+9_VGG9_W1A1_From_Pretrained.ipynb

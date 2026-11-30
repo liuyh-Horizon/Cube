@@ -1,8 +1,10 @@
 LICENSE
+README.md
 pyproject.toml
 src/cube_quant/__init__.py
 src/cube_quant/int_quant.py
 src/cube_quant/quant_activation.py
+src/cube_quant/quant_activation_1.py
 src/cube_quant/quant_conv2d.py
 src/cube_quant/quant_export.py
 src/cube_quant/quant_export_archiv.py

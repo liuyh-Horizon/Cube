@@ -10,7 +10,10 @@ from torch import fx, nn
 from torch.nn import functional as F
 from torch.fx.passes.shape_prop import ShapeProp
 
-from .quant_activation import CubeActivQuant, CubeInputQuant, CubeQuant_INT, MultiThresholds
+from .quant_activation import (
+    _ACTIVATIONS, _THRESHOLD_ACTIVATIONS, CubeActivQuant, CubeInputQuant,
+    CubeQuant_INT, MultiThresholds,
+)
 from .quant_conv2d import CubeConv2d, CubeConv2d_INT
 from .quant_linear import CubeLinear, CubeLinear_INT
 from .quant_skip_connect import SkipConnect, SkipConnect_INT
@@ -23,8 +26,13 @@ _MAX_POOL = (nn.MaxPool1d, nn.MaxPool2d, nn.MaxPool3d)
 _SHAPE_MODULES = (nn.Flatten, nn.Unflatten, nn.Identity)
 _SHAPE_FUNCTIONS = (torch.flatten, torch.reshape)
 _SHAPE_METHODS = ("flatten", "reshape", "view", "contiguous", "unflatten")
-_ACTIVATION_MODULES = {nn.ReLU: "relu", nn.Sigmoid: "sigmoid", nn.Tanh: "tanh"}
-_ACTIVATION_FUNCTIONS = (torch.relu, F.relu, torch.sigmoid, F.sigmoid, torch.tanh, F.tanh)
+_ACTIVATION_MODULES = {activation: name for name, activation in _ACTIVATIONS.items()}
+_ACTIVATION_FUNCTIONS = {
+    torch.relu: "relu", F.relu: "relu",
+    torch.sigmoid: "sigmoid", F.sigmoid: "sigmoid",
+    torch.tanh: "tanh", F.tanh: "tanh",
+    F.silu: "silu", F.gelu: "gelu",
+}
 _MAX_POOL_FUNCTIONS = tuple(
     function
     for dim in (1, 2, 3)
@@ -122,7 +130,7 @@ def _classify(model: fx.GraphModule, *, exporting: bool = False, allow_affine: b
             layer = model.get_submodule(node.target)
             if exporting and isinstance(layer, _CUBE_MODULES):
                 if (not allow_affine and isinstance(layer, CubeQuant_INT) and layer.role == "activation"
-                        and layer.func not in _ACTIVATION_MODULES.values()):
+                        and layer.func not in _THRESHOLD_ACTIVATIONS):
                     raise _unsupported(node, f"activation {layer.func!r} has no threshold export.")
                 first = _arg(node, 0, "x")
                 kind = "cube"
@@ -142,7 +150,7 @@ def _classify(model: fx.GraphModule, *, exporting: bool = False, allow_affine: b
                 raise _unsupported(node, f"unsupported layer {type(layer).__name__}.")
         elif node.op == "call_function" and node.target in _ACTIVATION_FUNCTIONS:
             kind = "activation"
-            if _arg(node, 1, "inplace", False):
+            if _ACTIVATION_FUNCTIONS[node.target] in ("relu", "silu") and _arg(node, 1, "inplace", False):
                 inplace_activations.add(node)
         elif node.op == "call_method" and node.target in ("relu", "sigmoid", "tanh"):
             kind = "activation"
@@ -236,7 +244,7 @@ def import_pretrained_model(
     *,
     type: str = "int",
     quant_mode: str = "Basic",
-    func: str = "relu",
+    func: str | None = "relu",
     weight_ste_mode: str = "identity",
     activ_ste_mode: str = "identity",
     ste_beta: float = 2.0,
@@ -252,19 +260,17 @@ def import_pretrained_model(
     uses activation_bits at the graph input, and the first QAT forward
     initializes the quantizers. The Cube weight layers discard source biases.
     Standalone BatchNorms keep their parameters and use the same activation
-    bit width as the model input and residual branches. All CubeActivQuant
-    layers created by import use tanh at 1-2 bits; at 3-8 bits they use func
-    (relu, sigmoid, or tanh), including when replacing a different activation.
+    bit width as the model input and residual branches. Use func to select an
+    activation for all CubeActivQuant layers. With func=None, keep the source
+    activations and use ReLU for standalone BatchNorms.
     """
     weight_bits, activation_bits = _precision_pair(precision)
-    if activation_bits <= 2:
-        activation_func = "tanh"
-    else:
+    if func is not None:
         if not isinstance(func, str):
-            raise TypeError("func must be an activation name.")
-        activation_func = func.lower()
-        if activation_func not in _ACTIVATION_MODULES.values():
-            raise ValueError("func must be 'relu', 'sigmoid', or 'tanh'.")
+            raise TypeError("func must be an activation name or None.")
+        func = func.lower()
+        if func not in _ACTIVATION_MODULES.values():
+            raise ValueError("func must be 'relu', 'sigmoid', 'tanh', 'silu', 'gelu', or None.")
     graph_model = _trace(model)
     graph = graph_model.graph
     kinds, inplace_activations = _classify(graph_model)
@@ -341,10 +347,21 @@ def import_pretrained_model(
             _replace_call(node, replaced_weights[name], value)
         elif kind == "bn" and node not in fused_bn_nodes:
             bn = graph_model.get_submodule(node.target)
-            layer = place_quantizer(CubeActivQuant(func=activation_func, bn=bn, **quant_args))
+            layer = place_quantizer(CubeActivQuant(func=func or "relu", bn=bn, **quant_args))
             name = _add_module(graph_model, f"cube_{node.name}", layer)
             _replace_call(node, name, value)
         elif kind == "activation":
+            if node.op == "call_module":
+                source_activation = graph_model.get_submodule(node.target)
+                source_func = _ACTIVATION_MODULES[source_activation.__class__]
+                approximate = getattr(source_activation, "approximate", "none")
+            elif node.op == "call_function":
+                source_func = _ACTIVATION_FUNCTIONS[node.target]
+                approximate = _arg(node, 1, "approximate", "none") if source_func == "gelu" else "none"
+            else:
+                source_func = node.target
+                approximate = "none"
+            activation_func = func or source_func
             bn_node = fused.get(node)
             if bn_node is not None:
                 bn = graph_model.get_submodule(bn_node.target)
@@ -359,6 +376,8 @@ def import_pretrained_model(
                     input_dim=max(1, rank - 2), **quant_args,
                 )
                 layer.bn.train(graph_model.training)
+            if activation_func == "gelu":
+                layer.activ.approximate = approximate
             name = _add_module(graph_model, f"cube_{node.name}", place_quantizer(layer))
             _replace_call(node, name, value)
             if bn_node is not None:

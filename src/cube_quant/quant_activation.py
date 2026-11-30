@@ -10,7 +10,7 @@ from __future__ import annotations
 import torch
 import torch.nn as nn
 
-from .int_quant import _fake_quant_activ_int_ste
+from .int_quant import _fake_quant_activ_int_ste, _integer_bounds
 
 
 _BN_TYPES = (nn.BatchNorm1d, nn.BatchNorm2d, nn.BatchNorm3d)
@@ -21,6 +21,7 @@ _ACTIVATIONS = {
     "silu": nn.SiLU,
     "gelu": nn.GELU,
 }
+_THRESHOLD_ACTIVATIONS = ("relu", "sigmoid", "tanh")
 _INPUT_MAX = 2 ** 31 - 2
 _INPUT_MIN = -_INPUT_MAX
 _THRESHOLD_MAX = _INPUT_MAX + 1
@@ -52,8 +53,6 @@ class MultiThresholds(nn.Module):
         super().__init__()
         if not isinstance(output_bits, int) or not 1 <= output_bits <= 8:
             raise ValueError("output_bits must be an integer from 1 to 8.")
-        if output_bits <= 2 and not is_signed:
-            raise ValueError("1-bit and 2-bit output must be signed.")
         if thresholds.ndim not in (1, 2):
             raise ValueError("thresholds must have shape [K] or [C, K].")
         expected_thresholds = output_bits if output_bits <= 2 else 2 ** output_bits - 1
@@ -102,12 +101,10 @@ class MultiThresholds(nn.Module):
             counts = torch.searchsorted(self.thresholds, values.reshape(-1).contiguous(), side="right")
             counts = counts.reshape(values.shape)
 
-        if self.output_bits == 1:
+        if self.is_signed and self.output_bits == 1:
             output = 2 * counts - 1
-        elif self.output_bits == 2:
-            output = counts - 1
         else:
-            qmin = -(2 ** (self.output_bits - 1)) if self.is_signed else 0
+            qmin, _ = _integer_bounds(self.output_bits, self.is_signed)
             output = qmin + counts
         return output.to(dtype=x.dtype if torch.is_floating_point(x) else torch.float32)
 
@@ -152,8 +149,6 @@ class CubeQuant_INT(nn.Module):
             func = "relu" if func is None else func.lower()
             if func not in _ACTIVATIONS:
                 raise ValueError(f"Unsupported activation function: {func!r}.")
-            if output_bits in (1, 2) and func != "tanh":
-                raise ValueError("Activation quantization with 1- or 2-bit output requires func='tanh'.")
             if bn is not None and not isinstance(bn, _BN_TYPES):
                 raise TypeError("bn must be BatchNorm1d, BatchNorm2d, or BatchNorm3d.")
             if bn is not None:
@@ -193,8 +188,10 @@ class CubeQuant_INT(nn.Module):
         self.scale = nn.Parameter(torch.tensor(1.0))
         self.bias = nn.Parameter(torch.tensor(0.0))
         self.register_buffer("_initialized", torch.tensor(False, dtype=torch.bool))
-        initial_signed = output_bits <= 2 or func not in ("relu", "sigmoid")
-        self.register_buffer("_signed", torch.tensor(initial_signed, dtype=torch.bool))
+        unsigned = func in ("relu", "sigmoid") or (
+            output_bits <= 2 and func in ("silu", "gelu")
+        )
+        self.register_buffer("_signed", torch.tensor(not unsigned, dtype=torch.bool))
 
     @property
     def is_signed(self) -> bool:
@@ -211,17 +208,33 @@ class CubeQuant_INT(nn.Module):
 
         low = values.detach().amin().item()
         high = values.detach().amax().item()
-        if high == low:
+        signed = self.is_signed
+        qmin, qmax = _integer_bounds(self.output_bits, signed)
+        if self.role == "activation" and not signed:
+            max_gain = torch.finfo(self.scale.dtype).max
+            gain = qmax / high if high > 0 else 1.0
+            if self.output_bits == 1 and self.func == "relu" and high > 0:
+                # Keep the initial 0.5 crossing within the typical positive
+                # responses so rare maxima do not silence binary features.
+                positive_median = values[values > 0].median().item()
+                gain = max(gain, 0.5 / positive_median)
+            elif self.output_bits == 2 and self.func == "relu" and high > 0:
+                # Use the nearest-rank P95 of positive responses so rare
+                # maxima do not push both ternary thresholds too high.
+                positive = values[values > 0]
+                rank = (95 * positive.numel() + 99) // 100
+                positive_p95 = positive.kthvalue(rank).values.item()
+                gain = qmax / positive_p95
+            gain, offset = min(gain, max_gain), 0.0
+        elif high == low:
             gain, offset = 1.0, -low
-        elif self.output_bits == 1:
+        elif signed and self.output_bits == 1:
             gain = 2.0 / (high - low)
             offset = -gain * ((high + low) / 2.0)
-        elif self.output_bits == 2:
+        elif signed and self.output_bits == 2:
             gain = 4.0 * self.ternary_threshold / (high - low)
             offset = -gain * ((high + low) / 2.0)
         else:
-            qmin = -(2 ** (self.output_bits - 1)) if self.is_signed else 0
-            qmax = 2 ** (self.output_bits - 1) - 1 if self.is_signed else 2 ** self.output_bits - 1
             gain = (qmax - qmin) / (high - low)
             offset = qmin - gain * low
 
@@ -252,7 +265,7 @@ class CubeQuant_INT(nn.Module):
         """Export a frozen comparison layer for signed int32 input values."""
         if self.role == "input":
             raise NotImplementedError("CubeInputQuant does not export integer thresholds.")
-        if self.role == "activation" and self.func not in ("relu", "sigmoid", "tanh"):
+        if self.role == "activation" and self.func not in _THRESHOLD_ACTIVATIONS:
             raise NotImplementedError("Only ReLU, Sigmoid, and Tanh support threshold export.")
         if not self._initialized:
             raise RuntimeError("Run at least one input batch before exporting thresholds.")
@@ -266,14 +279,11 @@ class CubeQuant_INT(nn.Module):
 
         device = self.scale.device
         channels = self.bn.num_features if self.bn is not None else 1
-        if self.output_bits == 1:
+        if self.is_signed and self.output_bits == 1:
             target = torch.tensor([1], device=device, dtype=torch.int64)
-        elif self.output_bits == 2:
-            target = torch.tensor([0, 1], device=device, dtype=torch.int64)
         else:
-            qmin = -(2 ** (self.output_bits - 1)) if self.is_signed else 0
-            target = torch.arange(qmin + 1, qmin + 2 ** self.output_bits,
-                                  device=device, dtype=torch.int64)
+            qmin, qmax = _integer_bounds(self.output_bits, self.is_signed)
+            target = torch.arange(qmin + 1, qmax + 1, device=device, dtype=torch.int64)
         k = target.numel()
 
         gamma = (self.bn.weight.detach().to(torch.float64)
@@ -343,7 +353,7 @@ def CubeQuant(output_bits: int, *, type: str = "int", role: str = "activation", 
 
 
 def CubeActivQuant(output_bits: int, *, type: str = "int", **kwargs) -> nn.Module:
-    """BN + named activation + quantization; 1/2-bit requires tanh."""
+    """BN + named activation + integer quantization with inferred signedness."""
     return CubeQuant(output_bits, type=type, role="activation", **kwargs)
 
 

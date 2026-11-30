@@ -1,0 +1,2 @@
+Best Epoch,Original Acc,Integer Acc,Original Loss,Integer Loss,Prediction Mismatch,Max Logit Difference
+92,0.9147,0.9147,0.6119,0.6119,0,0.0000

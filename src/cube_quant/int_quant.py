@@ -53,13 +53,13 @@ def _ternary_ste(
     return q + (s - s.detach())
 
 
-def _check_bits(bits: int, is_signed: bool) -> int:
-    bits = int(bits)
-    if not 1 <= bits <= 8:
-        raise ValueError(f"Unsupported bits={bits}. Expected an integer from 1 to 8.")
-    if bits <= 2 and not is_signed:
-        raise ValueError("Unsigned quantization is supported only for 3-8 bits.")
-    return bits
+def _integer_bounds(bits: int, is_signed: bool) -> tuple[int, int]:
+    """Return the smallest and largest Cube codes for a given format."""
+    if bits <= 2:
+        return (-1, 1) if is_signed else (0, bits)
+    if is_signed:
+        return -(2 ** (bits - 1)), 2 ** (bits - 1) - 1
+    return 0, 2 ** bits - 1
 
 
 def _fake_quant_int_ste(
@@ -74,23 +74,26 @@ def _fake_quant_int_ste(
 ) -> torch.Tensor:
     """Shared integer fake quantizer; the forward result is never rescaled.
 
-    At 2 bits, use_scale=True uses the weight TWN threshold and scale;
-    use_scale=False applies the fixed ternary_threshold without statistics.
+    Signed 2-bit quantization uses the weight TWN threshold and scale when
+    use_scale=True. Otherwise it applies ternary_threshold without statistics.
+    Unsigned formats use round and clamp, with a maximum code of 2 at 2 bits.
     """
-    bits = _check_bits(bits, is_signed)
+    bits = int(bits)
+    if not 1 <= bits <= 8:
+        raise ValueError(f"Unsupported bits={bits}. Expected an integer from 1 to 8.")
     if ste_mode not in ("identity", "hardtanh", "tanh"):
         raise ValueError("ste_mode must be identity, hardtanh, or tanh.")
     if bits >= 3 and ste_mode != "identity":
         raise ValueError("3-8 bit quantization supports only ste_mode='identity'.")
 
-    if bits == 1:
+    if is_signed and bits == 1:
         # BNN: the zero input maps to +1, as in the original implementation.
         if use_scale:
             scale = x.detach().abs().mean().clamp(min=eps)
             x = x / scale
         return _sign_ste(x, mode=ste_mode, beta=ste_beta)
 
-    if bits == 2:
+    if is_signed and bits == 2:
         if use_scale:
             # Weight TWN: threshold at 0.7 times the mean absolute value.
             abs_x = x.detach().abs()
@@ -104,8 +107,7 @@ def _fake_quant_int_ste(
             raise ValueError("ternary_threshold must be positive.")
         return _ternary_ste(x, threshold=ternary_threshold, mode=ste_mode, beta=ste_beta)
 
-    qmin = -(2 ** (bits - 1)) if is_signed else 0
-    qmax = 2 ** (bits - 1) - 1 if is_signed else 2 ** bits - 1
+    qmin, qmax = _integer_bounds(bits, is_signed)
     if use_scale:
         max_magnitude = x.detach().abs().max() if is_signed else x.detach().clamp(min=0).max()
         scale = (max_magnitude / float(qmax)).clamp(min=eps)
@@ -138,11 +140,10 @@ def _fake_quant_activ_int_ste(
 ) -> torch.Tensor:
     """Quantize activations to integer-valued outputs with STE.
 
-    1 bit is signed BNN and 2 bits is signed TWN. At 3-8 bits, is_signed
-    selects the signed range or the unsigned range [0, 2**bits - 1].
-    Unsigned quantization clips negative activations to zero. At 2 bits,
-    ternary_threshold is configurable and defaults to 0.5. No activation
-    scale or batch statistic is computed.
+    At 1 bit the codes are {-1, +1} or {0, 1}, and at 2 bits they are
+    {-1, 0, +1} or {0, 1, 2}, depending on signedness. For signed 2-bit
+    output, ternary_threshold is configurable and defaults to 0.5. No
+    activation scale or batch statistic is computed here.
     """
     return _fake_quant_int_ste(
         a, activ_bits, is_signed=is_signed, use_scale=False,

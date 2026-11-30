@@ -14,6 +14,7 @@ from torch import fx, nn
 from .quant_activation import (
     _INPUT_MAX, _INPUT_MIN, _THRESHOLD_MAX, CubeQuant_INT, MultiThresholds,
 )
+from .int_quant import _integer_bounds
 from .quant_wrapper import _export_quant_model, export_quant_model
 
 
@@ -21,12 +22,10 @@ __all__ = ["export_cube_parameters"]
 
 
 def _output_codes(bits: int, signed: bool) -> list[int]:
-    if bits == 1:
+    if signed and bits == 1:
         return [-1, 1]
-    if bits == 2:
-        return [-1, 0, 1]
-    first = -(2 ** (bits - 1)) if signed else 0
-    return list(range(first, first + 2 ** bits))
+    qmin, qmax = _integer_bounds(bits, signed)
+    return list(range(qmin, qmax + 1))
 
 
 def _weight_parameters(layer: nn.Linear | nn.Conv2d, weight_bits: int) -> dict:
@@ -98,13 +97,13 @@ def _affine_parameters(layer: CubeQuant_INT, name: str, reason: str) -> dict:
     signed = layer.is_signed
     codes = _output_codes(bits, signed)
     quantization = {"scale": layer.scale.item(), "bias": layer.bias.item()}
-    if bits == 1:
+    if signed and bits == 1:
         quantization.update(rule="binary", threshold=0, comparison=">=")
-    elif bits == 2:
+    elif signed and bits == 2:
         quantization.update(rule="ternary", threshold=layer.ternary_threshold, comparison="strict")
     else:
         quantization.update(rule="clamp_and_round", qmin=codes[0], qmax=codes[-1], rounding="nearest_even")
-    return {
+    parameters = {
         "mode": "affine_activation_quantization",
         "reason": reason,
         "batch_norm": folded_bn,
@@ -114,6 +113,9 @@ def _affine_parameters(layer: CubeQuant_INT, name: str, reason: str) -> dict:
         "output_activation_bits": bits,
         "output_signed": signed,
     }
+    if layer.func == "gelu" and layer.activ.approximate != "none":
+        parameters["activation_parameters"] = {"approximate": layer.activ.approximate}
+    return parameters
 
 
 def _graph_argument(value):
@@ -238,6 +240,8 @@ def _compact_parameters(layers: list[dict], input_quantizers: list[dict]) -> dic
             "activation": layer["activation"],
             "batch_norm": layer["batch_norm"],
             "quantization": layer["quantization"],
+            **({"activation_parameters": layer["activation_parameters"]}
+               if "activation_parameters" in layer else {}),
         }
         for layer in layers if layer["operation"] == "affine_activation_quantization"
     }
@@ -354,9 +358,10 @@ def export_cube_parameters(
 
     For each threshold row, negate the input if use_negative is true and
     count thresholds <= the resulting value, including duplicates. A row is
-    shared when channel_axis is null. The output code is 2*count-1 at 1 bit,
-    count-1 at 2 bits, and qmin+count otherwise, with qmin=0 for unsigned
-    outputs and qmin=-(2**(bits-1)) for signed outputs.
+    shared when channel_axis is null. For unsigned output, the count is the
+    code itself, including 0/1 at 1 bit and 0/1/2 at 2 bits. For signed
+    output, use 2*count-1 at 1 bit, count-1 at 2 bits, and
+    count-2**(bits-1) at higher precisions.
     With strict=False, a quantizer without a threshold representation can
     fall back to BN (when present), activation, scale*x+bias, and quantization.
     """
