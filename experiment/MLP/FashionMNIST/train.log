@@ -1,0 +1,67 @@
+nohup: ignoring input
+2026-12-01 02:05:48 - Starting: 0_LFC_Float_From_Scratch.ipynb
+2026-12-01 02:05:54 - Finished: 0_LFC_Float_From_Scratch.ipynb ✅
+2026-12-01 02:05:54 - Starting: 10_LFC_W2A2_From_Pretrained.ipynb
+2026-12-01 02:49:41 - Finished: 10_LFC_W2A2_From_Pretrained.ipynb ✅
+2026-12-01 02:49:41 - Starting: 11_LFC_W1A1_From_Pretrained.ipynb
+2026-12-01 03:21:25 - Finished: 11_LFC_W1A1_From_Pretrained.ipynb ✅
+2026-12-01 03:21:25 - Starting: 12_LFC_W1A8_From_Pretrained.ipynb
+2026-12-01 03:54:40 - Finished: 12_LFC_W1A8_From_Pretrained.ipynb ✅
+2026-12-01 03:54:40 - Starting: 13_LFC_MIX8421_From_Pretrained.ipynb
+2026-12-01 04:30:25 - Finished: 13_LFC_MIX8421_From_Pretrained.ipynb ✅
+2026-12-01 04:30:25 - Starting: 14_LFC_MIX1248_From_Pretrained.ipynb
+2026-12-01 05:05:22 - Finished: 14_LFC_MIX1248_From_Pretrained.ipynb ✅
+2026-12-01 05:05:22 - Starting: 1_LFC_W8A8_From_Scratch.ipynb
+2026-12-01 05:05:29 - Finished: 1_LFC_W8A8_From_Scratch.ipynb ✅
+2026-12-01 05:05:29 - Starting: 2_LFC_W4A4_From_Scratch.ipynb
+2026-12-01 05:05:36 - Finished: 2_LFC_W4A4_From_Scratch.ipynb ✅
+2026-12-01 05:05:36 - Starting: 3_LFC_W2A2_From_Scratch.ipynb
+2026-12-01 05:48:34 - Finished: 3_LFC_W2A2_From_Scratch.ipynb ✅
+2026-12-01 05:48:34 - Starting: 4_LFC_W1A1_From_Scratch.ipynb
+2026-12-01 06:20:16 - Finished: 4_LFC_W1A1_From_Scratch.ipynb ✅
+2026-12-01 06:20:16 - Starting: 5_LFC_W1A8_From_Scratch.ipynb
+2026-12-01 06:52:05 - Finished: 5_LFC_W1A8_From_Scratch.ipynb ✅
+2026-12-01 06:52:05 - Starting: 6_LFC_MIX8421_From_Scratch.ipynb
+2026-12-01 07:26:45 - Finished: 6_LFC_MIX8421_From_Scratch.ipynb ✅
+2026-12-01 07:26:45 - Starting: 7_LFC_MIX1248_From_Scratch.ipynb
+2026-12-01 08:01:32 - Finished: 7_LFC_MIX1248_From_Scratch.ipynb ✅
+2026-12-01 08:01:32 - Starting: 8_LFC_W8A8_From_Pretrained.ipynb
+2026-12-01 08:33:40 - Finished: 8_LFC_W8A8_From_Pretrained.ipynb ✅
+2026-12-01 08:33:40 - Starting: 9_LFC_W4A4_From_Pretrained.ipynb
+2026-12-01 09:05:47 - Finished: 9_LFC_W4A4_From_Pretrained.ipynb ✅
+2026-12-01 09:05:47 - All notebooks executed successfully.
+5:29 - Finished: 1_LFC_W8A8_From_Scratch.ipynb ✅
+2026-12-01 05:05:29 - Starting: 2_LFC_W4A4_From_Scratch.ipynb
+[NbConvertApp] Converting notebook .//2_LFC_W4A4_From_Scratch.ipynb to notebook
+[NbConvertApp] Writing 47103 bytes to 2_LFC_W4A4_From_Scratch.ipynb
+2026-12-01 05:05:36 - Finished: 2_LFC_W4A4_From_Scratch.ipynb ✅
+2026-12-01 05:05:36 - Starting: 3_LFC_W2A2_From_Scratch.ipynb
+[NbConvertApp] Converting notebook .//3_LFC_W2A2_From_Scratch.ipynb to notebook
+[NbConvertApp] Writing 653552 bytes to 3_LFC_W2A2_From_Scratch.ipynb
+2026-12-01 05:48:34 - Finished: 3_LFC_W2A2_From_Scratch.ipynb ✅
+2026-12-01 05:48:34 - Starting: 4_LFC_W1A1_From_Scratch.ipynb
+[NbConvertApp] Converting notebook .//4_LFC_W1A1_From_Scratch.ipynb to notebook
+[NbConvertApp] Writing 659002 bytes to 4_LFC_W1A1_From_Scratch.ipynb
+2026-12-01 06:20:16 - Finished: 4_LFC_W1A1_From_Scratch.ipynb ✅
+2026-12-01 06:20:16 - Starting: 5_LFC_W1A8_From_Scratch.ipynb
+[NbConvertApp] Converting notebook .//5_LFC_W1A8_From_Scratch.ipynb to notebook
+[NbConvertApp] Writing 657162 bytes to 5_LFC_W1A8_From_Scratch.ipynb
+2026-12-01 06:52:05 - Finished: 5_LFC_W1A8_From_Scratch.ipynb ✅
+2026-12-01 06:52:05 - Starting: 6_LFC_MIX8421_From_Scratch.ipynb
+[NbConvertApp] Converting notebook .//6_LFC_MIX8421_From_Scratch.ipynb to notebook
+[NbConvertApp] Writing 645607 bytes to 6_LFC_MIX8421_From_Scratch.ipynb
+2026-12-01 07:26:45 - Finished: 6_LFC_MIX8421_From_Scratch.ipynb ✅
+2026-12-01 07:26:45 - Starting: 7_LFC_MIX1248_From_Scratch.ipynb
+[NbConvertApp] Converting notebook .//7_LFC_MIX1248_From_Scratch.ipynb to notebook
+[NbConvertApp] Writing 619063 bytes to 7_LFC_MIX1248_From_Scratch.ipynb
+2026-12-01 08:01:32 - Finished: 7_LFC_MIX1248_From_Scratch.ipynb ✅
+2026-12-01 08:01:32 - Starting: 8_LFC_W8A8_From_Pretrained.ipynb
+[NbConvertApp] Converting notebook .//8_LFC_W8A8_From_Pretrained.ipynb to notebook
+[NbConvertApp] Writing 621521 bytes to 8_LFC_W8A8_From_Pretrained.ipynb
+2026-12-01 08:33:40 - Finished: 8_LFC_W8A8_From_Pretrained.ipynb ✅
+2026-12-01 08:33:40 - Starting: 9_LFC_W4A4_From_Pretrained.ipynb
+[NbConvertApp] Converting notebook .//9_LFC_W4A4_From_Pretrained.ipynb to notebook
+[NbConvertApp] Writing 643741 bytes to 9_LFC_W4A4_From_Pretrained.ipynb
+2026-12-01 09:05:47 - Finished: 9_LFC_W4A4_From_Pretrained.ipynb ✅
+2026-12-01 09:05:47 - All notebooks executed successfully.
+2026-12-01 09:05:47 - Script interrupted or crashed.
