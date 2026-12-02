@@ -1,0 +1,2 @@
+Best Epoch,Batch Size,LR_max,LR_min,Val Acc,Test Acc,Test Loss
+89,64,0.001000,0.000001,0.4516,0.4380,2.2787
