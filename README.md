@@ -10,7 +10,7 @@ Cube was built to make quantized models easier to reproduce in hardware. The for
 - **Integer threshold export** for supported activation layers. Batch normalization, activation, and quantization are combined into per-channel threshold tables.
 - **Hardware testbench export** to JSON or plain text. TXT export writes one file per convolution output kernel, linear output neuron, or threshold channel. Each threshold layer also has a `negative.txt` with the channel negation flags packed eight per line.
 
-On a W8A8 VGG9 checkpoint, the QAT model and Cube's exported inference model produced exactly the same logits on all 10,000 CIFAR-10 test images. This comparison checks agreement between the two PyTorch models. The exported parameters can then be used to check an RTL implementation.
+On all CNN and MLP checkpoints, the QAT models and Cube's exported inference models produced exactly the same logits on test set. This comparison checks agreement between the two PyTorch models. The exported parameters can then be used to check an RTL implementation.
 
 ## Installation
 
