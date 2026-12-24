@@ -12,9 +12,10 @@ from torch.fx.passes.shape_prop import ShapeProp
 
 from .quant_activation import (
     _ACTIVATIONS, _THRESHOLD_ACTIVATIONS, CubeActivQuant, CubeInputQuant,
-    CubeQuant_INT, MultiThresholds,
+    CubeQuant_INT, MultiThresholds, _low_bit_func,
 )
 from .quant_conv2d import CubeConv2d, CubeConv2d_INT
+from .quant_dropout import CubeDropout, CubeDropout2d
 from .quant_linear import CubeLinear, CubeLinear_INT
 from .quant_skip_connect import SkipConnect, SkipConnect_INT
 
@@ -23,6 +24,8 @@ __all__ = ["import_pretrained_model", "export_quant_model"]
 
 _BATCH_NORM = (nn.BatchNorm1d, nn.BatchNorm2d, nn.BatchNorm3d)
 _MAX_POOL = (nn.MaxPool1d, nn.MaxPool2d, nn.MaxPool3d)
+_DROPOUT_MODULES = {nn.Dropout: CubeDropout, nn.Dropout2d: CubeDropout2d}
+_DROPOUT_FUNCTIONS = {F.dropout: CubeDropout, F.dropout2d: CubeDropout2d}
 _SHAPE_MODULES = (nn.Flatten, nn.Unflatten, nn.Identity)
 _SHAPE_FUNCTIONS = (torch.flatten, torch.reshape)
 _SHAPE_METHODS = ("flatten", "reshape", "view", "contiguous", "unflatten")
@@ -64,7 +67,7 @@ def _trace(model: nn.Module, *, exporting: bool = False) -> fx.GraphModule:
     if isinstance(source, SkipConnect_INT):
         source = _SkipRoot(source).train(source.training)
     elif type(source) in (nn.Linear, nn.Conv2d, *_BATCH_NORM, *_MAX_POOL,
-                        *_SHAPE_MODULES, *_ACTIVATION_MODULES) or isinstance(source, _CUBE_MODULES):
+                        *_SHAPE_MODULES, *_ACTIVATION_MODULES, *_DROPOUT_MODULES) or isinstance(source, _CUBE_MODULES):
         source = nn.Sequential(source).train(source.training)
     try:
         traced = fx.GraphModule(source, _CubeTracer().trace(source))
@@ -138,6 +141,10 @@ def _classify(model: fx.GraphModule, *, exporting: bool = False, allow_affine: b
                 kind = "weight"
             elif type(layer) in _BATCH_NORM:
                 kind = "bn"
+            elif type(layer) in _DROPOUT_MODULES:
+                kind = "dropout"
+                if layer.inplace:
+                    inplace_activations.add(node)
             elif type(layer) in _ACTIVATION_MODULES:
                 kind = "activation"
                 if getattr(layer, "inplace", False):
@@ -148,6 +155,12 @@ def _classify(model: fx.GraphModule, *, exporting: bool = False, allow_affine: b
                 kind = "passthrough" if type(layer) is nn.Identity else "reshape"
             else:
                 raise _unsupported(node, f"unsupported layer {type(layer).__name__}.")
+        elif node.op == "call_function" and node.target in _DROPOUT_FUNCTIONS:
+            if exporting and _arg(node, 2, "training", True):
+                raise _unsupported(node, "functional dropout is active during inference.")
+            kind = "dropout"
+            if _arg(node, 3, "inplace", False):
+                inplace_activations.add(node)
         elif node.op == "call_function" and node.target in _ACTIVATION_FUNCTIONS:
             kind = "activation"
             if _ACTIVATION_FUNCTIONS[node.target] in ("relu", "silu") and _arg(node, 1, "inplace", False):
@@ -230,7 +243,7 @@ def _infer_layouts(model: fx.GraphModule, kinds: dict):
             if any(a is not None and b is not None and a != b for a, b in zip(previous, other)):
                 raise _unsupported(node, "SkipConnect requires identical operand shapes.")
             layout = tuple(a if a is not None else b for a, b in zip(previous, other))
-        elif kind in ("activation", "pool", "passthrough"):
+        elif kind in ("activation", "dropout", "pool", "passthrough"):
             layout = previous
         else:
             layout = (None, None)
@@ -250,6 +263,7 @@ def import_pretrained_model(
     ste_beta: float = 2.0,
     use_scale: bool = True,
     ternary_threshold: float = 0.5,
+    dp_lr_ratio: float = 0.0,
     validate_inputs: bool = True,
     example_inputs: torch.Tensor | tuple[torch.Tensor, ...] | None = None,
 ) -> fx.GraphModule:
@@ -263,12 +277,22 @@ def import_pretrained_model(
     bit width as the model input and residual branches. Use func to select an
     activation for all CubeActivQuant layers. With func=None, keep the source
     activations and use ReLU for standalone BatchNorms.
+
+    Dropout and Dropout2d keep their original p and use unscaled Cube masks.
+    Functional dropout calls also follow the converted model's train/eval mode.
+    With dp_lr_ratio > 0, call update_cube_dropout(model, lr, lr_max) before
+    training forwards whenever the learning rate changes. Zero keeps dropout
+    active throughout training without any updates.
     """
     weight_bits, activation_bits = _precision_pair(precision)
+    if not 0.0 <= dp_lr_ratio <= 1.0:
+        raise ValueError("dp_lr_ratio must be in [0, 1].")
     if func is not None:
         if not isinstance(func, str):
             raise TypeError("func must be an activation name or None.")
         func = func.lower()
+        if activation_bits <= 2:
+            func = _low_bit_func(activation_bits, func)
         if func not in _ACTIVATION_MODULES.values():
             raise ValueError("func must be 'relu', 'sigmoid', 'tanh', 'silu', 'gelu', or None.")
     graph_model = _trace(model)
@@ -328,10 +352,11 @@ def import_pretrained_model(
         if node in inplace_activations:
             source = _arg(node, 0, "input")
             if len(source.users) > 1 or kinds[source] in ("placeholder", "reshape", "passthrough"):
-                raise _unsupported(node, "in-place activation on a shared input or view is unsupported.")
+                raise _unsupported(node, f"in-place {kind} on a shared input or view is unsupported.")
 
     fused_bn_nodes = set(fused.values())
     replaced_weights = {}
+    replaced_dropouts = {}
     for node, kind in kinds.items():
         value = _arg(node, 0, "input")
         if kind == "weight":
@@ -345,6 +370,22 @@ def import_pretrained_model(
                 ).train(layer.training)
                 replaced_weights[name] = _add_module(graph_model, f"cube_{node.name}", quantized)
             _replace_call(node, replaced_weights[name], value)
+        elif kind == "dropout":
+            # Share a replacement for repeated module calls, not functional calls.
+            key = node.target if node.op == "call_module" else node
+            if key not in replaced_dropouts:
+                if node.op == "call_module":
+                    layer = graph_model.get_submodule(node.target)
+                    factory = _DROPOUT_MODULES[layer.__class__]
+                    p, training = layer.p, layer.training
+                else:
+                    factory = _DROPOUT_FUNCTIONS[node.target]
+                    p, training = _arg(node, 1, "p", 0.5), graph_model.training
+                    if isinstance(p, fx.Node):
+                        raise _unsupported(node, "dropout probability must be constant.")
+                dropout = factory(p=p, lr_ratio=dp_lr_ratio).train(training)
+                replaced_dropouts[key] = _add_module(graph_model, f"cube_{node.name}", dropout)
+            _replace_call(node, replaced_dropouts[key], value)
         elif kind == "bn" and node not in fused_bn_nodes:
             bn = graph_model.get_submodule(node.target)
             layer = place_quantizer(CubeActivQuant(func=func or "relu", bn=bn, **quant_args))
@@ -428,8 +469,13 @@ def export_quant_model(model: nn.Module) -> fx.GraphModule:
 def _export_quant_model(model: nn.Module, *, allow_affine: bool) -> fx.GraphModule:
     """Share graph conversion with parameter export, which can keep affine activations."""
     graph_model = _trace(model, exporting=True)
-    _classify(graph_model, exporting=True, allow_affine=allow_affine)
+    kinds, _ = _classify(graph_model, exporting=True, allow_affine=allow_affine)
     graph = graph_model.graph
+    # CubeDropout traces as identity in eval. Remove any remaining PyTorch dropout.
+    for node, kind in kinds.items():
+        if kind == "dropout":
+            node.replace_all_uses_with(_arg(node, 0, "input"))
+            graph.erase_node(node)
     input_quantizers = {}
     graph_model.meta["cube_input_quantizers"] = []
     for node in graph.nodes:

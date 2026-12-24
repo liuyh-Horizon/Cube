@@ -9,7 +9,8 @@ from .quant_skip_connect import SkipConnect
 from .quant_activation import CubeActivQuant, CubeValueQuant, CubeInputQuant, MultiThresholds
 from .quant_wrapper import import_pretrained_model, export_quant_model
 from .quant_export import export_cube_parameters
+from .quant_dropout import CubeDropout, CubeDropout2d, update_cube_dropout
 
-__all__ = ["CubeLinear", "CubeConv2d", "SkipConnect", "CubeActivQuant", "CubeValueQuant", "CubeInputQuant", "MultiThresholds", "import_pretrained_model", "export_quant_model", "export_cube_parameters"]
+__all__ = ["CubeLinear", "CubeConv2d", "SkipConnect", "CubeActivQuant", "CubeValueQuant", "CubeInputQuant", "MultiThresholds", "import_pretrained_model", "export_quant_model", "export_cube_parameters", "CubeDropout", "CubeDropout2d", "update_cube_dropout"]
 
-__version__ = "0.0.4"
+__version__ = "0.0.5"

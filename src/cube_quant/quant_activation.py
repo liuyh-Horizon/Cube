@@ -27,6 +27,16 @@ _INPUT_MIN = -_INPUT_MAX
 _THRESHOLD_MAX = _INPUT_MAX + 1
 
 
+def _low_bit_func(bits: int, func: str) -> str:
+    """Resolve low-bit aliases before entering the original activation path."""
+    aliases = {1: {"binary": "relu", "bipolar": "tanh"},
+               2: {"ternary": "relu", "tripolar": "tanh"}}
+    func = aliases[bits].get(func, func)
+    if func not in ("relu", "tanh"):
+        raise ValueError(f"{bits}-bit func must be one of {tuple(aliases[bits])}, relu or tanh.")
+    return func
+
+
 def _bn_dim_from_module(bn: nn.Module) -> int:
     for dim, cls in enumerate(_BN_TYPES, start=1):
         if isinstance(bn, cls):
@@ -147,6 +157,8 @@ class CubeQuant_INT(nn.Module):
             if func is not None and not isinstance(func, str):
                 raise TypeError("func must be a supported activation name.")
             func = "relu" if func is None else func.lower()
+            if output_bits <= 2:
+                func = _low_bit_func(output_bits, func)
             if func not in _ACTIVATIONS:
                 raise ValueError(f"Unsupported activation function: {func!r}.")
             if bn is not None and not isinstance(bn, _BN_TYPES):

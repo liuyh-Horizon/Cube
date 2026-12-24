@@ -1,2 +1,2 @@
-Best Epoch,Batch Size,LR_max,LR_min,Val Acc,Test Acc,Test Loss
-95,64,0.001000,0.000010,0.9812,0.9803,0.0834
+Best Epoch,Batch Size,LR_max,LR_min,Seed,Dropout,Split Seed,LR Ratio,Val Acc,Test Acc,Test Loss
+93,128,0.001000,0.000010,2333,0.0,42,0.2,0.9775,0.9765,0.0985
